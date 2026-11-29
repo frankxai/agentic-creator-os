@@ -250,9 +250,11 @@ createServer((req, res) => {
   req.on('data', (chunk) => { body += chunk; });
   req.on('end', () => {
     // Reject anything GitHub did not sign with the shared secret.
-    const sig = req.headers['x-hub-signature-256'] || '';
-    const expected = 'sha256=' + crypto.createHmac('sha256', SECRET).update(body).digest('hex');
-    if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+    // Compare byte lengths, not string lengths: a non-ASCII header can match the string length
+    // but not the byte length, and timingSafeEqual throws on unequal buffers.
+    const sig = Buffer.from(String(req.headers['x-hub-signature-256'] || ''), 'utf8');
+    const expected = Buffer.from('sha256=' + crypto.createHmac('sha256', SECRET).update(body).digest('hex'), 'utf8');
+    if (sig.length !== expected.length || !crypto.timingSafeEqual(sig, expected)) {
       res.writeHead(401); return res.end();
     }
     const event = JSON.parse(body);
