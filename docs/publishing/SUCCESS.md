@@ -42,6 +42,31 @@ Evidence base the plan must match: `C:\Users\frank\AppData\Local\Temp\opencode\p
 
 ---
 
+---
+
+## Vision block — PUBLISHING-HOUSE-GRAND-VISION.md @ branch `agent/opencode/publishing-house-plan-2026-11-29`
+
+**Deliverable:** `docs\publishing\PUBLISHING-HOUSE-GRAND-VISION.md` · **Owner:** plan author · verifiers as marked (QP / RS / F — never the author).
+
+- [ ] **V1. Layer completeness.** Seven layers L0–L6; each carries all six fields (what it is, grounding data, segment with MG citation, production gate, one-line future-love thesis).
+  **Verifier:** QP · **Method:** row-by-row read of §1 table; any empty cell = FAIL.
+- [ ] **V2. Vein-to-title traceability.** Five codices C1–C5 map 1:1 to RA's five ranked veins; each names its receipts path; C6–C7 marked [P]; known-unverified items (newsletter counts, per-book quotes, curator-atoms, R2 corpus, Second Brain) appear nowhere as numbers.
+  **Verifier:** QP · **Method:** RA inventory cross-check; grep for unverified-list tokens used as facts.
+- [ ] **V3. Moonshot grounding.** ≥7 moonshots; each concept + why-only-this-house + first step + kill criterion present; each "only this house" claim is asset- or datum-backed (RA/EM/MG), not rhetorical.
+  **Verifier:** QP · **Method:** 4-field completeness check × 8 rows; strike one "only us" claim at random and find its receipt.
+- [ ] **V4. Doctrine-datum citations.** All 10 rules R1–R10 carry an MG/EM citation with its FACT/INFERENCE/secondary label preserved; R8's secondary-source caveat present.
+  **Verifier:** QP + RS · **Method:** MG §1–§7 cross-check per rule; any datum quoted without its label = FAIL.
+- [ ] **V5. No inference-laundering.** Every MG INFERENCE line used (durability pattern, meaning-hit pattern, catalog-metadata claim, category-of-one claims) remains labeled INFERENCE or [P-or-INFERENCE]; the "57%", "audio>ebook", "85/45/22", "+15.2%/−54.5%", "+47.5%" numbers appear only with their MG FACT sourcing.
+  **Verifier:** RS · **Method:** grep the five sharpest MG numbers in the vision file and check each context.
+- [ ] **V6. No contradiction with the Master Plan.** Ladder law intact (no second priced SKU before F1's receipt); decisions §7-1..14 unchanged; new decisions numbered 15+; WRITE-tier upgrades marked [P]; SKU arithmetic additive, not replaced; print stays post-horizon-1.
+  **Verifier:** QP · **Method:** diff-check claims about MP-PLAN content against the plan at `87bccb88` (or later quality-pass head).
+- [ ] **V7. Gates uncrossed.** Same branch; only `docs\publishing\*` files touched across all commits; local-only, no push, no PR, no price published, no money, no npm/build/install.
+  **Verifier:** QP · **Method:** `git log --stat origin/main..HEAD`, `git status --porcelain`, remote ref query empty.
+
+**Vision convergence rule:** failures return to the owner with the failing V-row and line reference; verifier re-checks all V rows plus criterion 6/8 of the base block after each fix round. Receipt recorded below.
+
+---
+
 ## Convergence rule
 
 Each failed criterion returns to the owner with the verifier's failing line reference; author fixes and resubmits; verifier re-checks **every** box, not just the fixed one. Loop until all 10 boxes pass or Frank cuts scope. Record the final pass in this file as a `RECEIPT` block: date, verifier identity, per-criterion verdicts, what shipped, what was cut.
