@@ -246,14 +246,18 @@ const SECRET = process.env.GITHUB_WEBHOOK_SECRET;
 
 createServer((req, res) => {
   if (req.url !== '/github-webhook' || req.method !== 'POST') { res.writeHead(404); return res.end(); }
-  let body = '';
-  req.on('data', (chunk) => { body += chunk; });
+  // Keep raw bytes: decoding chunk by chunk corrupts a UTF-8 character split across chunks,
+  // and the HMAC must be computed over exactly the bytes GitHub signed.
+  const chunks = [];
+  req.on('data', (chunk) => { chunks.push(chunk); });
   req.on('end', () => {
+    const raw = Buffer.concat(chunks);
+    const body = raw.toString('utf8');
     // Reject anything GitHub did not sign with the shared secret.
     // Compare byte lengths, not string lengths: a non-ASCII header can match the string length
     // but not the byte length, and timingSafeEqual throws on unequal buffers.
     const sig = Buffer.from(String(req.headers['x-hub-signature-256'] || ''), 'utf8');
-    const expected = Buffer.from('sha256=' + crypto.createHmac('sha256', SECRET).update(body).digest('hex'), 'utf8');
+    const expected = Buffer.from('sha256=' + crypto.createHmac('sha256', SECRET).update(raw).digest('hex'), 'utf8');
     if (sig.length !== expected.length || !crypto.timingSafeEqual(sig, expected)) {
       res.writeHead(401); return res.end();
     }
