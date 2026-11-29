@@ -116,9 +116,11 @@ created in collaboration with Suno—generates $15K monthly passive.
 Her online course teaches 10,000 students simultaneously, with AI
 personalizing each experience.
 
-This isn't science fiction. The tools exist today. Maria is real.
-She started 18 months ago with $200 and a laptop..."
+Maria is a composite. The tools she uses exist today; the
+outcomes above are a possibility, not a promise..."
 ```
+
+Future fiction must be labelled as fiction. Never present an invented person or invented results as real; a real case study names a real person who agreed to be named and uses figures they provided.
 
 ### 2. System Thinker
 

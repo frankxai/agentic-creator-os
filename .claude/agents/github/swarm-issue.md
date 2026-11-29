@@ -289,10 +289,15 @@ jobs:
     steps:
       - name: Process Issue
         uses: ruvnet/swarm-action@v1
+        # Event fields go through env, never ${{ }} inside the script: a label name is
+        # attacker-controlled text and would otherwise be pasted into the shell.
+        env:
+          LABEL_NAME: ${{ github.event.label.name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
         with:
           command: |
-            if [[ "${{ github.event.label.name }}" == "swarm-ready" ]]; then
-              npx ruv-swarm github issue-init ${{ github.event.issue.number }}
+            if [[ "$LABEL_NAME" == "swarm-ready" ]]; then
+              npx ruv-swarm github issue-init "$ISSUE_NUMBER"
             fi
 ```
 

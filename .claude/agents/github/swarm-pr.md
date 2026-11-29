@@ -239,19 +239,31 @@ fi
 ```javascript
 // webhook-handler.js
 const { createServer } = require('http');
-const { execSync } = require('child_process');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+const SECRET = process.env.GITHUB_WEBHOOK_SECRET;
 
 createServer((req, res) => {
-  if (req.url === '/github-webhook') {
-    const event = JSON.parse(body);
-    
-    if (event.action === 'opened' && event.pull_request) {
-      execSync(`npx ruv-swarm github pr-init ${event.pull_request.number}`);
+  if (req.url !== '/github-webhook' || req.method !== 'POST') { res.writeHead(404); return res.end(); }
+  let body = '';
+  req.on('data', (chunk) => { body += chunk; });
+  req.on('end', () => {
+    // Reject anything GitHub did not sign with the shared secret.
+    const sig = req.headers['x-hub-signature-256'] || '';
+    const expected = 'sha256=' + crypto.createHmac('sha256', SECRET).update(body).digest('hex');
+    if (sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+      res.writeHead(401); return res.end();
     }
-    
+    const event = JSON.parse(body);
+    const number = Number(event.pull_request?.number);
+    if (event.action === 'opened' && Number.isInteger(number)) {
+      // execFile with an argument array: no shell, so payload text cannot become a command.
+      execFile('npx', ['ruv-swarm', 'github', 'pr-init', String(number)], (err) => { if (err) console.error(err); });
+    }
     res.writeHead(200);
     res.end('OK');
-  }
+  });
 }).listen(3000);
 ```
 
