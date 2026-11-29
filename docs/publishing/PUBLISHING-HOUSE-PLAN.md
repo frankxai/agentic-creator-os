@@ -41,7 +41,7 @@ Registry: `frankx.ai-vercel-website\app\books\lib\books-registry.ts` — 23 entr
 | # | Title | Slug | Corrected status | Note |
 |---|---|---|---|---|
 | 18 | The Bestiary of Creation | `arcanea-bestiary` | live-in-prod | published [EM §1] |
-| 19 | The Chronicles of Arcanea | `arcanea-chronicles` | live-in-prod | published [EM §1]; saga book 1 surface |
+| 19 | The Chronicles of Arcanea | `arcanea-chronicles` | live-in-prod | published [EM §1]; treated as saga book 1 surface [P — EM does not state it] |
 | 20 | The Arcanean Creator Principles | `arcanea-creator-principles` | live-in-prod | published [EM §1] |
 | 21 | The Legends of Arcanea | `arcanea-legends` | live-in-prod | published [EM §1] |
 | 22 | The Wisdom Scrolls of Arcanea | `arcanea-wisdom-scrolls` | live-in-prod | published [EM §1] |
@@ -122,7 +122,7 @@ Every item: evidence-based next action → gate it must pass. Prioritized by sho
 
 ## 3. WRITE — the new-book catalog
 
-Input assets to compound [all EM-cited]: Ten Gates canon (174→1111 Hz, God + Godbeast per Gate, ranks Apprentice→Luminor) [EM §5]; Arcanea Saga (book 1 live, book 2 at 10 ch, book 3 at 9 ch, BOOKS_4_10 outlines) [EM §5]; 22-book library + 277 curated quotes [EM §1]; newsletters (ai-architect-newsletter skill [EM §3]; Signal Loop sections per frankx-content-studio skill); 10 orphans [EM §1]; **unprocessed input: `FrankX\.intake\inspo_authors_books_map.xlsx`** — book/author inspiration map in intake root [EM §2]; DE original precedent: Hoffnung/Hope [EM §1], Das Mädchen der drei Sprachen [EM §5].
+Input assets to compound [all EM-cited]: Ten Gates canon (174→1111 Hz, God + Godbeast per Gate, ranks Apprentice→Luminor) [EM §5]; Arcanea Saga (book 1 live, book 2 at 10 ch, book 3 at 9 ch, BOOKS_4_10 outlines) [EM §5]; 22-book library + 277 curated quotes [EM §1]; newsletters (ai-architect-newsletter skill [EM §3]; "Signal Loop" newsletter sections — per the frankx-content-studio skill description, **not in EM** [P]); 10 orphans [EM §1]; **unprocessed input: `FrankX\.intake\inspo_authors_books_map.xlsx`** — book/author inspiration map in intake root [EM §2]; DE original precedent: Hoffnung/Hope [EM §1], Das Mädchen der drei Sprachen [EM §5].
 
 ### 3A. Twelve flagships — next 90 days [P]
 
@@ -136,7 +136,7 @@ Input assets to compound [all EM-cited]: Ten Gates canon (174→1111 Hz, God + G
 | F6 | The Ten Gates: A Capability Map | Canon progression system rendered as nonfiction practice (ranks Apprentice→Luminor) | self-builders, Academy audience | ebook + web | I1 Starlight Press | CANON_LOCKED Ten Gates + Academy curriculum docs [EM §5] |
 | F7 | The Father Code | The orphan on fathers, sons, and inherited operating systems — reconciled and launched | narrative-nonfiction readers | ebook + PDF | I1 Starlight Press | `the-father-code` orphan [EM §1] |
 | F8 | The Architect's Playbook | Systems-architecture field guide from the orphan draft | technical founders | ebook + PDF | I1 Starlight Press | `architects-playbook` orphan [EM §1] |
-| F9 | Signal Loop — Year One | The year's newsletter run, edited into a bound annual | newsletter readers converting to book buyers | ebook + print [P] | I1 Starlight Press | ai-architect-newsletter skill [EM §3]; Signal Loop (frankx-content-studio) |
+| F9 | Signal Loop — Year One | The year's newsletter run, edited into a bound annual | newsletter readers converting to book buyers | ebook + print [P] | I1 Starlight Press | ai-architect-newsletter skill [EM §3]; Signal Loop per frankx-content-studio skill — not in EM [P] |
 | F10 | What Twenty-Two Books Taught One Reader | Synthesis essays from the live library — the reading surface becomes an original work | library audience (22 books / 277 quotes live [EM §1]) | ebook + web serial on /library | I4 Life Commons Books | library-os engine + quote corpus [EM §1, §6] |
 | F11 | Warriors of the Golden Age — Book Two | Second Arcanean storybook after Book One clears Gate V3 | storybook readers | ebook + print storybook | I2 Arcanea Books | Book One (registry row) + storybook format [EM §1] |
 | F12 | Wonderproof (finished) | The 3-chapter start completed to harness length | Wonderproof's existing in-progress audience [EM §1] | ebook + PDF | I1 Starlight Press | 3 ch on disk [EM §1] + PASS-2 agents [EM §2] |
