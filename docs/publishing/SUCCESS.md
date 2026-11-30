@@ -67,6 +67,25 @@ Evidence base the plan must match: `C:\Users\frank\AppData\Local\Temp\opencode\p
 
 ---
 
+## Addendum block — ADDENDA A–C (2026-11-30 ruling + strategy fold)
+
+**Deliverable:** ADDENDUM A (A1–A11), ADDENDUM B (lanes 13–20 + own), ADDENDUM C in `docs\publishing\PUBLISHING-HOUSE-GRAND-VISION.md` · **Owner:** plan author · verifiers as marked (QP / RS / F — never the author).
+
+- [ ] **AD1. A1–A11 present.** Eleven named blocks, each present; the two recorded rulings stated up front (umbrella = Starlight Publishing House RESOLVED; direction = bigger); every block not FACT-cited marked [P].
+  **Verifier:** QP · **Method:** heading scan A1–A11; count; check [P] markers.
+- [ ] **AD2. Authorship doctrine intact.** Three tiers as specified; Council = colophon editorial credit only; Decision §7-20 and the refuted M7 assistant position unchanged anywhere in the file; the co-creator variant appears only as the labeled Frank-gated alternative with the 22% datum.
+  **Verifier:** QP + RS · **Method:** grep "co-creator" (exactly the alternative + doctrine lines); grep "§7-20" context.
+- [ ] **AD3. Lane completeness.** Lanes 13–20 carry all six fields (name, ancestor, concept, working title, why-only-this-house, durability grounding with MG/RA cite); own added lanes (21–23) clear the same bar; no lane is uncited assertion.
+  **Verifier:** QP · **Method:** table row audit; ancestor must name a verified estate asset or a labeled premise.
+- [ ] **AD4. No contradiction.** Verified vision body, refuted findings, and the 20 decisions unchanged (the single intended change: §7-1 recorded RESOLVED — via addendum note, not a rewrite of the closed decision list); A1 twelve labels explicitly reconciled with the §4 six-imprint candidate; Luminor Press licensing flag present.
+  **Verifier:** QP · **Method:** diff vs pre-addendum head; read A1 reconciliation note.
+- [ ] **AD5. Label discipline.** Every MG FACT reused with its label; no INFERENCE laundered; 500-book ladder carries trajectory-not-forecast marking; fleet rate marked unmeasured with the instrumented-book governor (MP §2).
+  **Verifier:** RS · **Method:** spot-check 5 MG citations + the A4/A6 markings.
+- [ ] **AD6. Gates uncrossed.** Same branch; this commit touches only the vision file and this SUCCESS.md; local-only, no push, no PR, no pricing published, no money, no npm/build/install; unrelated untracked files (`.worktrees/`) untouched.
+  **Verifier:** QP · **Method:** `git log --stat` for the addendum commit; `git status --porcelain`; remote ref query empty.
+
+---
+
 ## Convergence rule
 
 Each failed criterion returns to the owner with the verifier's failing line reference; author fixes and resubmits; verifier re-checks **every** box, not just the fixed one. Loop until all 10 boxes pass or Frank cuts scope. Record the final pass in this file as a `RECEIPT` block: date, verifier identity, per-criterion verdicts, what shipped, what was cut.
