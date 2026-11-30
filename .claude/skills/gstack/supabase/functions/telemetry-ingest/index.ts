@@ -25,6 +25,11 @@ const MAX_BATCH_SIZE = 100;
 const MAX_PAYLOAD_BYTES = 50_000; // 50KB
 
 Deno.serve(async (req) => {
+  const secret = Deno.env.get("TELEMETRY_INGEST_SECRET");
+  if (!secret || req.headers.get("x-telemetry-secret") !== secret) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
   if (req.method !== "POST") {
     return new Response("POST required", { status: 405 });
   }
