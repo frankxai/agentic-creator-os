@@ -175,7 +175,7 @@ Nothing in MP-PLAN is contradicted. What changes:
 
 ### A1. The twelve labels [P]
 
-Starlight Publishing House (umbrella — RESOLVED) · Frank Riemer (flagship author-imprint) · Starlight Press (nonfiction house brand) · Arcanea Books (fiction, sibling of Arcanea Records) · Luminor Press (children's/gift/keepsake) · Fire Horse (poetry) · The Attic (meaning/spiritual) · Starlight Codex (peer-grade research imprint) · Lichter Verlag (German-first line) · Starlight Worlds (transmedia universe label) · GenCreator Press (creator education) · pen imprints as needed (Frank-directed, disclosed in colophon, never faked human).
+Starlight Publishing House (umbrella — RESOLVED) · Frank Riemer (flagship author-imprint) · Starlight Press (nonfiction house brand) · Arcanea Books (fiction, sibling of Arcanea Records [P — founder-stated, 2026-11-30 session]) · Luminor Press (children's/gift/keepsake) · Fire Horse (poetry) · The Attic (meaning/spiritual) · Starlight Codex (peer-grade research imprint) · Lichter Verlag (German-first line) · Starlight Worlds (transmedia universe label) · GenCreator Press (creator education) · pen imprints as needed (Frank-directed, disclosed in colophon, never faked human).
 
 *Reconciliation notes:* this twelve-label set supersedes the §4 six-imprint candidate at label level; MP-PLAN Decision §7-2 stays open with this set as its candidate [P]. "Luminor Press" carries the open licensing question from MP-PLAN Decision §7-12 (CC-BY-NC-SA-4.0 vs CC-BY-NC [EM §5]) — the label inherits whichever ruling lands there. Register discipline (Vision §4 is unaffected; DESIGN_TASTE calm-authority/mythic/bold [EM §7]) maps onto the labels at production time.
 
@@ -184,9 +184,9 @@ Starlight Publishing House (umbrella — RESOLVED) · Frank Riemer (flagship aut
 Three tiers, never a faked human:
 1. **By Frank Riemer** — human-created, AI-assisted, disclosed (the 45% accept-assisted bloc + 85% disclosure demand + KDP boundary [MG §4 FACT]).
 2. **By named pen persona** — Frank-directed, colophon-disclosed.
-3. **By the House** — council-created, process disclosed in the colophon.
+3. **By the House** — **CONDITIONAL:** this tier exists only if Frank rules §7-20 in its permissive direction (AI-created fiction, fully disclosed — the 22% accept-AI-written bloc bet [MG §4 FACT]). **Until that ruling, this tier is CLOSED and §7-20's recommended standard governs every tier: final prose is human-created, AI-assisted, disclosed — nothing ships as council-created.**
 
-The Author Council receives **editorial credit (colophon), never cover co-creator credit** — the refuted M7 position and Decision §7-20 stand unchanged; the co-creator variant remains a Frank-gated alternative carrying the 22% accept-AI-written data point [MG §4 FACT], requiring amendment of §7-20.
+The Author Council receives **editorial credit (colophon), never cover co-creator credit** — the refuted M7 position and Decision §7-20 stand unchanged (tier 3 is closed under §7-20's current recommended standard, so "unchanged" is literal); the co-creator variant remains a Frank-gated alternative carrying the 22% accept-AI-written data point [MG §4 FACT], requiring amendment of §7-20.
 
 ### A3. The three universes [P]
 
@@ -194,15 +194,15 @@ The Author Council receives **editorial credit (colophon), never cover co-creato
 
 ### A4. The 500-book ladder [P]
 
-Year 1 ~135 (verified plan + deltas §7) → Year 3 ~300 → Year 5 500+ [P — trajectory, not forecast]. Compounding mechanism: 12 lanes × series depth × 4 formats × 2 languages; the **backlist doctrine is the engine** — 57% of German 2025 unit sales >12 months old, first editions cut −9.8% as backlist carries [MG §3 FACT]. Volume is only claimed against lane throughput (A6) and the gates; no title ships ungated.
+Year 1 ~135 (verified plan + deltas §7) → Year 3 ~300 → Year 5 500+ [P — trajectory, not forecast]. Compounding mechanism: lanes × series depth × formats × languages; the **backlist doctrine is the engine** [MG §3 so-what: measure the house on backlist share from day one] — 57% of German 2025 unit sales >12 months old, first editions cut −9.8% as backlist carries [MG §3 FACT]. Volume is only claimed against lane throughput (A6) and the gates; no title ships ungated.
 
 ### A5. The transmedia flywheel [P, partial FACTs]
 
-book → audiobook scored by Arcanea Records → illustrated/keepsake edition (**+15.2% special bindings** [MG §7 FACT]) → game/interactive (Starlight Worlds label) → screen (ANIME_BIBLE + MANGA_GUIDE docs exist in Arcanea [EM §5]; no screen/audio deal exists today). Rights as the endgame [P] — the catalog, not any single page, is the asset.
+book → audiobook scored by Arcanea Records [P — founder-stated, 2026-11-30 session] → illustrated/keepsake edition (**+15.2% special bindings** [MG §7 FACT]) → game/interactive (Starlight Worlds label) → screen (ANIME_BIBLE + MANGA_GUIDE docs exist in Arcanea [EM §5]; no screen/audio deal exists today). Rights as the endgame [P] — the catalog, not any single page, is the asset.
 
 ### A6. The fleet throughput doctrine [P]
 
-Twelve lane-teams (1 spine architect + 2 drafters + shared Author Council + 1 line editor + 2 refuters); Frank = editor-in-chief at the gates, not the keyboard. Sustainable rate ~1 finished book per lane-team per month [P — rate proposal, unmeasured; one instrumented book's receipt governs (MP §2)]. Gates throttle output by design; the disclosure market (85% demand it [MG §4 FACT]) punishes slop, so throttling is a feature. Fleet agents are **FORGED through the agent factory** (`starlight\tools\agent-forge.mjs` + `ops\agent-factory\specs\`) — never hand-written, never improvised [P — directed structure].
+Lane-teams seeded at the 12 core lanes, scaling with the lane count (23 in Addendum B) (1 spine architect + 2 drafters + shared Author Council + 1 line editor + 2 refuters per team); Frank = editor-in-chief **at the gates: titles, covers, spines, gates** — final-text responsibility stays per §7-20's recommended standard, never delegated machine prose. Sustainable rate ~1 finished book per lane-team per month [P — rate proposal, unmeasured; one instrumented book's receipt governs (MP §2)]. Gates throttle output by design; the disclosure market (85% demand it [MG §4 FACT]) punishes slop, so throttling is a feature. Fleet agents are **FORGED through the agent factory** (`starlight\tools\agent-forge.mjs` + `ops\agent-factory\specs\`) — never hand-written, never improvised [P — directed structure].
 
 ### A7. The value stack [P]
 
@@ -231,7 +231,7 @@ document the transition (Meridian) · teach the OS for the AI age · make beauty
 
 ## ADDENDUM B — NEW LANES 13–20 (+3 own) [P throughout]
 
-Format ladder fixed per lane (Vision §2): audio-for-habit → paperback-for-reach → artifact-for-love [MG §1, §7 FACTs]. Each lane: name · ancestor · one-line concept · working title · why-only-this-house.
+Format ladder fixed per lane (Vision §2): audio-for-habit → paperback-for-reach → artifact-for-love [MG §1, §7 FACTs]. **Every lane below inherits this ladder per title at production time — inheritance, not omission; no lane substitutes its own without a stated reason.** Each lane: name · ancestor · one-line concept · working title · why-only-this-house · durability grounding.
 
 | # | Lane | Ancestor | One-line concept | Working title | Why only this house |
 |---|---|---|---|---|---|
@@ -240,7 +240,7 @@ Format ladder fixed per lane (Vision §2): audio-for-habit → paperback-for-rea
 | 15 | The Reference Lane | operational vault 1,506 entries + technical vault 91 [RA vein 4] | The citable reference of agent-ops patterns — the book agents quote | *Encyclopedia of Agentic Patterns* | Receipts nobody else keeps; a reference never expires if dated (no perishables [MG §3 so-what]) |
 | 16 | The Interview Lane | newsletter archive (issue counts UNVERIFIED [RA]) | Conversations with builders, bound | *Conversations with Builders* | The archive is first-party; interview anthologies are durable because the questions outlast the news [INFERENCE — marked] |
 | 17 | The Letters Lane | Meridian line (A11) | Epistolary counsel to the next operator — durable by form | *Letters to a Young Operator* | Letters/ritual re-gift by design [MG §2 INFERENCE]; the estate's own journey is the spine (Chronicle universe, A3) |
-| 18 | The Atlas Lane | the VIS plate system | Visual atlases of the estate's worlds and systems — keepsake register | *Atlas of the Starlight Estate* | VIS plates are estate-generated assets; artifact editions are the +15.2% segment [MG §7 FACT] |
+| 18 | The Atlas Lane | illustrated atlas/keepsake production [premise: the house's existing visual-asset pipeline — `arcanea-book-cover` + `serenia-cover` skills, EM §3]; artifact-editions trend [MG §7 FACT] | Visual atlases of the estate's worlds and systems — keepsake register | *Atlas of the Starlight Estate* | A cover/illustration production line already exists [EM §3]; artifact editions are the +15.2% segment [MG §7 FACT] |
 | 19 | The Cookbook Lane | GenCreator Press (A1) | Pattern cookbooks: numbered recipes for agent builds | *Agent Recipes* | Recipes = practice loops in book form [MG §2 INFERENCE]; the patterns come from receipts (vault, lane 15's source) |
 | 20 | The Fables Lane | *The Wordless Laws* (live ×2 [EM §1]) | Fables for operators — the successor line; Arcanea Books × The Attic cross-register, carefully (register-leak = P1 [EM §7]) | *The Wordless Laws: Fables for Operators* | The ancestor is live and published; fable form is practice-adjacent and re-giftable [MG §2, §6 INFERENCE] |
 | 21 | The Children's Lane *(own)* | Luminor Press label (A1); Warriors storybook asset [EM §1] | Storybooks for the machine age — children of operators read these | *The Gate-Keepers' Bedtime Cycle* | Children's units rebounded in 2025 [MG §1 FACT]; the storybook format + canon world already exist; keepsake register (L5) |
