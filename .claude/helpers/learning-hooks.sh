@@ -110,7 +110,7 @@ session_end() {
 
   if [ $? -eq 0 ]; then
     local removed=$(echo "$consolidate_result" | grep -o '"duplicatesRemoved":[0-9]*' | cut -d: -f2)
-    local pruned=$(echo "$consolidate_result" | grep -o '"patternsProned":[0-9]*' | cut -d: -f2)
+    local pruned=$(echo "$consolidate_result" | grep -o '"patternsPruned":[0-9]*' | cut -d: -f2)
     local duration=$(echo "$consolidate_result" | grep -o '"durationMs":[0-9]*' | cut -d: -f2)
 
     success "Consolidation complete"
