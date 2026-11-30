@@ -37,7 +37,7 @@ hooks:
 # Swarm PR - Managing Swarms through Pull Requests
 
 ## Overview
-Create and manage AI swarms directly from GitHub Pull Requests, enabling seamless integration with your development workflow through intelligent multi-agent coordination.
+Create and manage AI swarms directly from GitHub Pull Requests, so they run inside your development workflow through intelligent multi-agent coordination.
 
 ## Core Features
 

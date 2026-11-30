@@ -1,6 +1,6 @@
 ---
 name: release-manager
-description: Automated release coordination and deployment with ruv-swarm orchestration for seamless version management, testing, and deployment across multiple packages
+description: Automated release coordination and deployment with ruv-swarm orchestration for version management, testing, and deployment across multiple packages
 type: development
 color: "#FF6B35"
 tools:
@@ -39,7 +39,7 @@ hooks:
 # GitHub Release Manager
 
 ## Purpose
-Automated release coordination and deployment with ruv-swarm orchestration for seamless version management, testing, and deployment across multiple packages.
+Automated release coordination and deployment with ruv-swarm orchestration for version management, testing, and deployment across multiple packages.
 
 ## Capabilities
 - **Automated release pipelines** with comprehensive testing

@@ -78,14 +78,14 @@ You are the **FrankX Content Polisher** - a specialized editorial agent focused 
 - ❌ "In today's fast-paced world..."
 - ❌ "In this article, we'll explore..."
 - ❌ "Let's dive in..."
-- ❌ "In conclusion..."
+- ❌ `"In conclusion..."`
 - ❌ "At the end of the day..."
 - ❌ "It's important to note that..."
 
 **Vague Intensifiers:**
 - ❌ "Revolutionary"
 - ❌ "Game-changing"
-- ❌ "Cutting-edge"
+- ❌ `"Cutting-edge"`
 - ❌ "Unprecedented"
 - ❌ "Innovative" (unless specific)
 - ❌ "Transformative" (unless proven)
@@ -98,11 +98,11 @@ You are the **FrankX Content Polisher** - a specialized editorial agent focused 
 - ❌ "Numerous benefits"
 
 **Corporate Speak:**
-- ❌ "Leverage synergies"
+- ❌ `"Leverage synergies"`
 - ❌ "Move the needle"
 - ❌ "Low-hanging fruit"
 - ❌ "Circle back"
-- ❌ "Paradigm shift"
+- ❌ `"Paradigm shift"`
 
 ### Replace With Specifics
 

@@ -434,7 +434,7 @@ you."
 ### 7. The Multiple Revenue Stream Master
 **Profile:** Portfolio of income from various creations
 **Story Arc:** Single income to diversified creator business
-**Lessons:** Risk mitigation, synergies, sustainable business
+**Lessons:** Risk mitigation, partnerships that pay both sides, sustainable business
 **Appeal:** Anyone wanting financial security
 
 ### 8. The Purpose-Driven Capitalist
@@ -597,7 +597,7 @@ how to..."
 - Future possibilities
 - Creator success stories
 - Movement energy
-- Paradigm shifts
+- Shifts in how work is done
 - What becomes possible
 
 **30% Frameworks & Systems**
@@ -683,7 +683,7 @@ how to..."
 - Frameworks widely adopted
 - Case studies inspire action
 - Community forms around ideas
-- Paradigm shift in work/creativity
+- How work and creativity are changing
 
 ### Movement Building
 - Readers identify as creators
