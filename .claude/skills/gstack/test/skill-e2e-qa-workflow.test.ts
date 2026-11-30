@@ -210,11 +210,14 @@ describeIfSelected('QA Fix Loop E2E', ['qa-fix-loop'], () => {
         const url = new URL(req.url);
         let filePath = url.pathname === '/' ? '/index.html' : url.pathname;
         filePath = filePath.replace(/^\//, '');
-        const fullPath = path.join(qaFixDir, filePath);
+        const fullPath = path.resolve(qaFixDir, filePath);
+        const rootDir = path.resolve(qaFixDir);
+        if (fullPath !== rootDir && !fullPath.startsWith(rootDir + path.sep)) {
+          return new Response('Not Found', { status: 404 });
+        }
         if (!fs.existsSync(fullPath)) {
           return new Response('Not Found', { status: 404 });
         }
-        const content = fs.readFileSync(fullPath, 'utf-8');
         return new Response(content, {
           headers: { 'Content-Type': 'text/html' },
         });
