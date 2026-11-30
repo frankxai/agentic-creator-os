@@ -30,16 +30,16 @@ audit_log() {
 
   # Build JSON entry with Python for safety
   python3 -c "
-import json, datetime, os
+import json, datetime, os, sys
 entry = {
     'ts': datetime.datetime.now().isoformat(),
-    'event': '$event_type',
-    'details': '''$details'''[:500],
+    'event': sys.argv[1],
+    'details': sys.argv[2][:500],
     'session': os.environ.get('CLAUDE_SESSION_ID', 'unknown')[:20],
     'pid': os.getpid()
 }
 print(json.dumps(entry, separators=(',', ':')))
-" >> "$AUDIT_FILE" 2>/dev/null
+" "$event_type" "$details" >> "$AUDIT_FILE" 2>/dev/null
 
   # Return success — audit logging should never block the agent
   return 0
@@ -52,17 +52,17 @@ audit_tool() {
   local outcome="${3:-ok}"
 
   python3 -c "
-import json, datetime, os
+import json, datetime, os, sys
 entry = {
     'ts': datetime.datetime.now().isoformat(),
     'event': 'tool_use',
-    'tool': '$tool',
-    'target': '''$target'''[:200],
-    'outcome': '$outcome',
+    'tool': sys.argv[1],
+    'target': sys.argv[2][:200],
+    'outcome': sys.argv[3],
     'session': os.environ.get('CLAUDE_SESSION_ID', 'unknown')[:20]
 }
 print(json.dumps(entry, separators=(',', ':')))
-" >> "$AUDIT_FILE" 2>/dev/null
+" "$tool" "$target" "$outcome" >> "$AUDIT_FILE" 2>/dev/null
   return 0
 }
 
@@ -74,18 +74,18 @@ audit_iam_violation() {
   local reason="$4"
 
   python3 -c "
-import json, datetime, os
+import json, datetime, os, sys
 entry = {
     'ts': datetime.datetime.now().isoformat(),
     'event': 'iam_violation',
-    'profile': '$profile',
-    'tool': '$tool',
-    'path': '''$path'''[:200],
-    'reason': '$reason',
+    'profile': sys.argv[1],
+    'tool': sys.argv[2],
+    'path': sys.argv[3][:200],
+    'reason': sys.argv[4],
     'session': os.environ.get('CLAUDE_SESSION_ID', 'unknown')[:20]
 }
 print(json.dumps(entry, separators=(',', ':')))
-" >> "$AUDIT_FILE" 2>/dev/null
+" "$profile" "$tool" "$path" "$reason" >> "$AUDIT_FILE" 2>/dev/null
   return 0
 }
 
@@ -96,17 +96,17 @@ audit_gate() {
   local guardians="$3"
 
   python3 -c "
-import json, datetime, os
+import json, datetime, os, sys
 entry = {
     'ts': datetime.datetime.now().isoformat(),
     'event': 'gate_decision',
-    'file': '''$file'''[:200],
-    'verdict': '$verdict',
-    'guardians': '$guardians',
+    'file': sys.argv[1][:200],
+    'verdict': sys.argv[2],
+    'guardians': sys.argv[3],
     'session': os.environ.get('CLAUDE_SESSION_ID', 'unknown')[:20]
 }
 print(json.dumps(entry, separators=(',', ':')))
-" >> "$AUDIT_FILE" 2>/dev/null
+" "$file" "$verdict" "$guardians" >> "$AUDIT_FILE" 2>/dev/null
   return 0
 }
 
@@ -117,17 +117,17 @@ audit_config_change() {
   local snapshot_id="$3"
 
   python3 -c "
-import json, datetime, os
+import json, datetime, os, sys
 entry = {
     'ts': datetime.datetime.now().isoformat(),
     'event': 'config_change',
-    'file': '''$file'''[:200],
-    'action': '$action',
-    'snapshot': '$snapshot_id',
+    'file': sys.argv[1][:200],
+    'action': sys.argv[2],
+    'snapshot': sys.argv[3],
     'session': os.environ.get('CLAUDE_SESSION_ID', 'unknown')[:20]
 }
 print(json.dumps(entry, separators=(',', ':')))
-" >> "$AUDIT_FILE" 2>/dev/null
+" "$file" "$action" "$snapshot_id" >> "$AUDIT_FILE" 2>/dev/null
   return 0
 }
 
@@ -143,7 +143,7 @@ verify_audit() {
   local invalid=0
 
   while IFS= read -r line; do
-    if python3 -c "import json; json.loads('''$line''')" 2>/dev/null; then
+    if printf '%s' "$line" | python3 -c 'import json,sys; json.loads(sys.stdin.read())' 2>/dev/null; then
       valid=$((valid + 1))
     else
       invalid=$((invalid + 1))

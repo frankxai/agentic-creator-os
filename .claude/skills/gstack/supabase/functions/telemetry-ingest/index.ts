@@ -3,6 +3,7 @@
 // Called by bin/gstack-telemetry-sync.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAuthorized, PayloadTooLarge, readCappedText, SECRET_ENV } from "./auth.ts";
 
 interface TelemetryEvent {
   v: number;
@@ -29,14 +30,24 @@ Deno.serve(async (req) => {
     return new Response("POST required", { status: 405 });
   }
 
-  // Check payload size
-  const contentLength = parseInt(req.headers.get("content-length") || "0");
-  if (contentLength > MAX_PAYLOAD_BYTES) {
-    return new Response("Payload too large", { status: 413 });
+  // Shared-secret auth, constant-time compare; fails closed if the env var is unset.
+  if (!(await isAuthorized(req, Deno.env.get(SECRET_ENV)))) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  // Hard payload cap enforced on bytes read, not only on Content-Length.
+  let raw: string;
+  try {
+    raw = await readCappedText(req, MAX_PAYLOAD_BYTES);
+  } catch (e) {
+    if (e instanceof PayloadTooLarge) {
+      return new Response("Payload too large", { status: 413 });
+    }
+    return new Response("Invalid request", { status: 400 });
   }
 
   try {
-    const body = await req.json();
+    const body = JSON.parse(raw);
     const events: TelemetryEvent[] = Array.isArray(body) ? body : [body];
 
     if (events.length > MAX_BATCH_SIZE) {
