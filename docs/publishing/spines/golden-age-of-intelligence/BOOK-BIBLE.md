@@ -9,8 +9,8 @@
 - **Subtitle [P]:** The Builder's Canon for the Age of Infinite Leverage
 - **Edition:** Paid edition (Plan F1) — the complete, live production book (12 chapters, ~38,634 words, live at frankx.ai/books/golden-age-of-intelligence [EM §2]) becomes the first paid SKU. **Production is the source of truth; this spine governs the paid-edition verification pass, never a rewrite of chapters from local** [EM §2, Plan D3/B13].
 - **Status:** live-in-prod (registry status correction is Plan B13).
-- **Imprint:** Starlight Publishing House (umbrella — RESOLVED 2026-11-30) · **Lane/label:** Starlight Press (nonfiction, calm-authority register [EM §7]) — Plan F1 row, verbatim.
-- **Audience (from the plan, verbatim):** builders entering the AI age. Specific picture: the operator who already ships with agents and feels the ground move — technical enough to build, early enough that no one handed them the rules.
+- **Imprint:** Starlight Publishing House (umbrella — RESOLVED per Plan §7-1, recorded 2026-11-30) · **Lane/label:** Starlight Press (nonfiction, calm-authority register [EM §7]) — Plan F1 row, verbatim.
+- **Audience (from the plan, verbatim):** "builders entering the AI age." [P — author's working picture, not from the plan: the operator who already ships with agents and feels the ground move — technical enough to build, early enough that no one handed them the rules.]
 - **Format:** ebook + PDF at launch (Plan F1; print later), **audio attached at production time** (Vision delta 1 + doctrine R5 — digital audio $911.6M > eBook $768.7M YTD [MG §1 FACT]).
 - **Content dir:** `content/books/golden-age-of-intelligence` [EM §1] · **Cover path:** `/images/books/golden-age-of-intelligence-cover.png` [P — to be generated at cover gate; dims 848×1264, 2:3, high res per house standard].
 
@@ -52,7 +52,7 @@ New Year (the annual reset) · graduation (first builder identity) · the foundi
 - **Register:** calm authority (Starlight Press; DESIGN_TASTE hard rule [EM §7]). Warm but not soft; confident but not arrogant (excellence calibration).
 - **Sentence length:** median 8–22 words, deliberate variance — multi-clause builders followed by one-beat landers. One-sentence paragraphs allowed. Identical paragraph shapes forbidden.
 - **Forbidden tells (house bar + both skill files):** "delve", "unlock", "game-changer", "in today's fast-paced world", "it's important to note", "in essence", "at its core", "it's not X, it's Y", negative-pair triads ("no hype, no noise, no filler"), adjective stacks of three, announcements ("in this chapter we will"), hollow enthusiasm ("this changes everything"), summary endings.
-- **Frank's voice markers [DNA]:** direct but warm; lead with insight, not preamble; specific over general; results over theory.
+- **Frank's voice markers [DNA]:** direct but warm; lead with insight and let preamble earn its way; specific over general; results over theory.
 
 ## Visual identity direction (no design work yet)
 
@@ -71,9 +71,10 @@ audio-for-habit (narration at production time; synthetic-vs-human narration is a
 2. **Excellence rubric pass** — non-author reviewer runs the excellence-book-writing revision checklist + invisible-author test chapter by chapter (maker ≠ checker [EM §7]).
 3. **Claims check** — every factual claim cites an evidence class from the doctrine hierarchy or is marked [P]; the 7-item house quality gate [DNA] applies.
 4. **Prose refuter — different vendor** — a priced/launch surface requires a second refuter from a different model family [EM §7]; the Arcanea locked Author Council does **not** sit (fiction/canon-bound [EM §5]); a pluggable `/author-council` roster MAY sit as an optional pass [P].
-5. **Frank's read-to-the-end test** — the editor-in-chief reads it the way the audience will: one sitting, marking every page the eye skips.
-6. **Cover gate** — arcanea-book-cover render → VISUAL_QA rendered-artifact verdict → different-vendor refuter (priced surface) [EM §7].
-7. **Sell gate** — MP1 webhook, one NEW SKU row, price ruling (Frank); nothing prices before F1's own receipt exists (ladder law [MP §5]).
+5. **Disclosure gate (doctrine R7, Decision §7-20)** — the paid edition ships with a colophon stating the authorship tier: human-created, AI-assisted, disclosed; no AI-generated prose as final text; assistance level named. Product surfaces and listings carry the same disclosure. Reader trust is the asset being protected [MG §4 FACT].
+6. **Frank's read-to-the-end test** — the editor-in-chief reads it the way the audience will: one sitting, marking every page the eye skips.
+7. **Cover gate** — arcanea-book-cover render → VISUAL_QA rendered-artifact verdict → different-vendor refuter (priced surface) [EM §7].
+8. **Sell gate** — MP1 webhook, one NEW SKU row, price ruling (Frank); nothing prices before F1's own receipt exists (ladder law [MP §5]).
 
 ## Writing rules for this book
 
