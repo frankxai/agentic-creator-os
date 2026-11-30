@@ -14,7 +14,7 @@
 
 ### 1A. FrankX / Starlight nonfiction (frankx.ai registry of record)
 
-Registry: `frankx.ai-vercel-website\app\books\lib\books-registry.ts` — 23 entries reported [EM §1]; scout table enumerates 22 rows. **The 23rd row was not captured → enumerated by reconciliation script (Defect D1).**
+Registry: `frankx.ai-vercel-website\app\books\lib\books-registry.ts` — **22 entries exactly** [Correction 2026-11-30, refuter-settled: registry = 22 entries exactly; the evidence map's 23rd was an overcount — the phantom brace was a `for` loop in `getPublishedBooks` (lines 1321-1329), not an entry; independent regex re-extraction also returned 22. Scout table's 22 rows are the complete enumeration.]
 
 | # | Title (registry) | Slug | Corrected status | Registry says | Fix required |
 |---|---|---|---|---|---|
@@ -63,7 +63,7 @@ All: `frankx.ai-vercel-website\content\books\` — "finished-but-invisible, not 
 | 31 | `personal-ai-coe` | complete-unlisted | not counted [EM §1] |
 | 32 | `the-father-code` | complete-unlisted | not counted [EM §1] |
 
-**Disk total: 33 content directories vs 23 registry entries [EM §1].**
+**Disk total: 33 content directories vs 22 registry entries [EM §1; registry count corrected 2026-11-30, refuter-settled].**
 
 ### 1D. Arcanea fiction manuscripts (no frankx.ai registry presence) [EM §5]
 
@@ -92,7 +92,7 @@ All: `frankx.ai-vercel-website\content\books\` — "finished-but-invisible, not 
 | GenCreator | `gencreator` orphan dir (#29) only | no other surface cited in EM |
 | Life Commons | **none** | clean zero — WRITE tier §3 is where Life Commons begins [P] |
 
-**HAVE totals (row counts, not asset counts):** ≈50 rows across the four HAVE tables [derived: 22 enumerated registry rows + 1 unenumerated registry entry [EM §1] + 10 orphan rows [EM §1] + 18 Arcanea-side rows, of which #47–50 is one row spanning four collections [EM §5]], of which 17 rows are live-in-prod.
+**HAVE totals (row counts, not asset counts):** exactly 50 rows across the four HAVE tables: 22 + 10 + 18 = 50 [derived: 22 registry rows exactly [Correction 2026-11-30, refuter-settled — the phantom 23rd was a for-loop, not an entry] + 10 orphan rows [EM §1] + 18 Arcanea-side rows, of which #47–50 is one row spanning four collections [EM §5] — the arithmetic now reconciles cleanly], of which 17 rows are live-in-prod.
 
 ---
 
@@ -241,13 +241,13 @@ The `publishing-house` skill declares six imprints; no names exist anywhere foun
 
 | # | Defect (evidence) | Fix [P] |
 |---|---|---|
-| D1 | **Registry↔disk mismatch:** 33 content dirs vs 23 registry entries; 10 orphans; `golden-age` contentDir outside `content/books/`; Hope contentDir named `hoffnung` [EM §1] | New script `frankx.ai-vercel-website\scripts\reconcile-books.mjs`: diffs registry array vs `content/books/` dirs, prints chapter counts per dir, fails CI on orphan or ghost; run once, then gate every publish |
+| D1 | **Registry↔disk mismatch:** 33 content dirs vs 22 registry entries (corrected 2026-11-30); 10 orphans; `golden-age` contentDir outside `content/books/`; Hope contentDir named `hoffnung` [EM §1] | New script `frankx.ai-vercel-website\scripts\reconcile-books.mjs`: diffs registry array vs `content/books/` dirs, prints chapter counts per dir, fails CI on orphan or ghost; run once, then gate every publish |
 | D2 | **Slug/title canon broken:** 5 retitles with stale slugs (`spartan-mindset`, `self-development`, `imagination`, `manifestation`, `the-book-of-secrets`); `book-publishing` SKILL.md still uses old titles [EM §2] | Rule: slugs immutable forever, titles free; registry carries `title` + `slug` + `formerTitles[]`; one pass fixes skill doc; redirects for old title-bearing URLs if any exist |
 | D3 | **Registry status lies:** Golden Age of Intelligence "in-progress" while complete in prod (12 ch / 38,634 words [EM §2]) | Status flip in registry (B13); reconcile script asserts status vs chapter count |
 | D4 | **EPUB half is a ghost:** `generate-book-epubs.mjs` named in skill, absent on disk [EM §1] | Build it (B12) next to `generate-book-pdfs.mjs` |
 | D5 | **Cover design has no gate:** today only a prompt recipe exists — no seat, no VISUAL_QA pass [EM §3, §7] | Add cover seat to pipeline stage 5: rendered cover artifact → VISUAL_QA_GATE verdict SHIP/DO NOT SHIP [EM §7]; priced covers require different-vendor refuter [EM §7] |
 | D6 | **Missing stages:** no pricing stage, no distribution stage (no KDP/Ingram/print-on-demand, no ISBN step, no rights record — books have no equivalent of the sacred-texts rights records [EM §6]) | Design three stages: rights/ISBN record per book (rights file in book dir [P]); pricing stage (bands §6, Frank's button); distribution adapters spec'd: frankx.ai direct first, KDP/Ingram POD later [P] |
-| D7 | **Skill basis stale/ghosted:** book-publishing declares "6-book publishing platform" vs 23-entry registry [EM §3]; publishing-house skill's doctrine root (`starlight\repos\publishing-house\`) and engine (`starlight\repos\author-os`) absent on disk — dead-ends any agent that follows it [EM §4] | Update book-publishing SKILL.md (23+ entries, current titles per D2); either restore the publishing-house doctrine root or repoint the skill to this document + imprints §4 [P]; GitHub repos exist (`frankxai/arcanea-publishing-house`, `author-os`, `author-os-skills` [EM §4]) — classification decision is Frank's |
+| D7 | **Skill basis stale/ghosted:** book-publishing declares "6-book publishing platform" vs 22-entry registry (corrected 2026-11-30) [EM §3]; publishing-house skill's doctrine root (`starlight\repos\publishing-house\`) and engine (`starlight\repos\author-os`) absent on disk — dead-ends any agent that follows it [EM §4] | Update book-publishing SKILL.md (22 entries, current titles per D2); either restore the publishing-house doctrine root or repoint the skill to this document + imprints §4 [P]; GitHub repos exist (`frankxai/arcanea-publishing-house`, `author-os`, `author-os-skills` [EM §4]) — classification decision is Frank's |
 
 **Money-path build items (steward addendum [MP §3, §6], ranked by severity — MP1 outranks every pricing conversation):**
 
