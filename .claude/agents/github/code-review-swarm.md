@@ -290,11 +290,8 @@ jobs:
           echo "$REVIEW_OUTPUT" | gh pr review $PR_NUM --comment -F -
           
           # Update PR status
-          if echo "$REVIEW_OUTPUT" | grep -q "approved"; then
-            gh pr review $PR_NUM --approve
-          elif echo "$REVIEW_OUTPUT" | grep -q "changes-requested"; then
-            gh pr review $PR_NUM --request-changes -b "See review comments above"
-          fi
+          # Review verdict is informational only; approval decisions
+          # remain with human reviewers and branch protection rules.
 ```
 
 ### Review Triggers
