@@ -28,7 +28,10 @@ export function startTestServer(port: number = 0): { server: ReturnType<typeof B
 
       // Remove leading slash
       filePath = filePath.replace(/^\//, '');
-      const fullPath = path.join(FIXTURES_DIR, filePath);
+      const fullPath = path.resolve(FIXTURES_DIR, filePath);
+      if (!fullPath.startsWith(FIXTURES_DIR + path.sep) && fullPath !== FIXTURES_DIR) {
+        return new Response('Forbidden', { status: 403 });
+      }
 
       if (!fs.existsSync(fullPath)) {
         return new Response('Not Found', { status: 404 });
