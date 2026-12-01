@@ -197,19 +197,9 @@ async function startServer(): Promise<ServerState> {
   const stderr = proc.stderr;
   if (stderr) {
     const reader = stderr.getReader();
-    const decoder = new TextDecoder();
-    let errText = '';
-    try {
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        if (value) errText += decoder.decode(value, { stream: true });
-      }
-    } catch {
-      // stream closed or errored — use whatever we captured
-    }
-    errText += decoder.decode();
-    if (errText) {
+    const { value } = await reader.read();
+    if (value) {
+      const errText = new TextDecoder().decode(value);
       throw new Error(`Server failed to start:\n${errText}`);
     }
   }
