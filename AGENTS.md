@@ -1,4 +1,4 @@
-# agentic-creator-os ÔÇö Agent Instructions
+# agentic-creator-os — Agent Instructions
 
 Read `CLAUDE.md` first (and `GROK.md` if present). They define ACOS v11+, Frank DNA, safety hooks, commands, skills, agent standards, and Grok Build (xAI) harness integration via grok-harness-adapter (see new .claude/skills/grok-harness/ + adapters/grok/). 5-fleet + SIP partition (grok-personal .grok-only seeds only).
 
@@ -29,7 +29,7 @@ Before recommending or choosing technology, hosting, AI gateways, agent runtimes
 ```bash
 npm run build:all
 npm run install:all
-npm run agents:compile   # agent-os specs ÔåÆ .claude/agents/general-*.md (+ frankx instance)
+npm run agents:compile   # agent-os specs → .claude/agents/general-*.md (+ frankx instance)
 npm run agents:check     # CI-style: compiled agents fresh, graph obeys the ontology
 npm run estate:audit -- --repos <dir>   # score every skill/agent/command an operator can load
 ```
@@ -37,7 +37,7 @@ npm run estate:audit -- --repos <dir>   # score every skill/agent/command an ope
 ## Agent OS
 
 Generals (CEO, CTO, CMO, CFO, COO, CPO, CAIO, CHRO, CCO) and instance Domain Queens are compiled from
-`agent-os/` ÔÇö the Expertise Kernel plus one role module each. Edit the spec,
+`agent-os/` — the Expertise Kernel plus one role module each. Edit the spec,
 module, or kernel, then run `npm run agents:compile`; never hand-edit
 `.claude/agents/general-*.md`. Standards (ontology, agent, skill, soul, memory,
 loop, commands, mesh, always-on) live in `docs/agent-os/`. Domain Queens come from
