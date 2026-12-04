@@ -59,5 +59,6 @@ Four owned skills are canonical. Read on demand, never inlined.
 - `spec-spine` - the only spec entry point; acceptance criteria a stranger can check.
 - `outside-judge` - the only authority on done; rung 1 (reading the diff) is not evidence.
 - `agent-loop` - PLAN -> BUILD -> VERIFY -> RECORD with a state file at `.loop/<slug>.md`.
+- `absorbed-powerhouse-skills` (`.claude/skills/absorbed-powerhouse-skills/SKILL.md`) - thin index to the 18 absorbed harness, verification, debugging, and design-craft skills in `frankxai/claude-skills-library/absorbed/`.
 
 Ambition raises the standard, not the permissions. Money, credentials, publish, merge and delete stay with Frank.
