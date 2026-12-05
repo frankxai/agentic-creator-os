@@ -51,12 +51,18 @@ esac
 # Normalize: remove double slashes and trailing slash
 FILE_PATH=$(printf '%s' "$FILE_PATH" | sed 's|/\+|/|g;s|/$||')
 
-# Check: does the file path start with the freeze directory?
-case "$FILE_PATH" in
-  "${FREEZE_DIR}"*)
+# Check: is the file path the freeze directory itself or inside it?
+if [ "$FILE_PATH" = "$FREEZE_DIR" ] || [ "${FILE_PATH#"$FREEZE_DIR"/}" != "$FILE_PATH" ]; then
     # Inside freeze boundary — allow
     echo '{}'
-    ;;
+else
+    # Outside freeze boundary — deny
+    # Log hook fire event
+    mkdir -p ~/.gstack/analytics 2>/dev/null || true
+    echo '{"event":"hook_fire","skill":"freeze","pattern":"boundary_deny","ts":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'","repo":"'$(basename "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || echo "unknown")'"}' >> ~/.gstack/analytics/skill-usage.jsonl 2>/dev/null || true
+
+    printf '{"permissionDecision":"deny","message":"[freeze] Blocked: %s is outside the freeze boundary (%s). Only edits within the frozen directory are allowed."}\n' "$FILE_PATH" "$FREEZE_DIR"
+fi
   *)
     # Outside freeze boundary — deny
     # Log hook fire event

@@ -30,16 +30,16 @@ audit_log() {
 
   # Build JSON entry with Python for safety
   python3 -c "
-import json, datetime, os
+import json, datetime, os, sys
 entry = {
     'ts': datetime.datetime.now().isoformat(),
-    'event': '$event_type',
-    'details': '''$details'''[:500],
+    'event': sys.argv[1],
+    'details': sys.argv[2][:500],
     'session': os.environ.get('CLAUDE_SESSION_ID', 'unknown')[:20],
     'pid': os.getpid()
 }
 print(json.dumps(entry, separators=(',', ':')))
-" >> "$AUDIT_FILE" 2>/dev/null
+" "$event_type" "$details" >> "$AUDIT_FILE" 2>/dev/null
 
   # Return success — audit logging should never block the agent
   return 0
@@ -143,7 +143,7 @@ verify_audit() {
   local invalid=0
 
   while IFS= read -r line; do
-    if python3 -c "import json; json.loads('''$line''')" 2>/dev/null; then
+    if printf '%s' "$line" | python3 -c 'import json,sys; json.loads(sys.stdin.read())' 2>/dev/null; then
       valid=$((valid + 1))
     else
       invalid=$((invalid + 1))
