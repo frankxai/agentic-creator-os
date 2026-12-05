@@ -37,7 +37,7 @@ hooks:
 # Swarm PR - Managing Swarms through Pull Requests
 
 ## Overview
-Create and manage AI swarms directly from GitHub Pull Requests, enabling seamless integration with your development workflow through intelligent multi-agent coordination.
+Create and manage AI swarms directly from GitHub Pull Requests, so they run inside your development workflow through intelligent multi-agent coordination.
 
 ## Core Features
 
@@ -239,19 +239,37 @@ fi
 ```javascript
 // webhook-handler.js
 const { createServer } = require('http');
-const { execSync } = require('child_process');
+const crypto = require('crypto');
+const { execFile } = require('child_process');
+
+const SECRET = process.env.GITHUB_WEBHOOK_SECRET;
 
 createServer((req, res) => {
-  if (req.url === '/github-webhook') {
-    const event = JSON.parse(body);
-    
-    if (event.action === 'opened' && event.pull_request) {
-      execSync(`npx ruv-swarm github pr-init ${event.pull_request.number}`);
+  if (req.url !== '/github-webhook' || req.method !== 'POST') { res.writeHead(404); return res.end(); }
+  // Keep raw bytes: decoding chunk by chunk corrupts a UTF-8 character split across chunks,
+  // and the HMAC must be computed over exactly the bytes GitHub signed.
+  const chunks = [];
+  req.on('data', (chunk) => { chunks.push(chunk); });
+  req.on('end', () => {
+    const raw = Buffer.concat(chunks);
+    const body = raw.toString('utf8');
+    // Reject anything GitHub did not sign with the shared secret.
+    // Compare byte lengths, not string lengths: a non-ASCII header can match the string length
+    // but not the byte length, and timingSafeEqual throws on unequal buffers.
+    const sig = Buffer.from(String(req.headers['x-hub-signature-256'] || ''), 'utf8');
+    const expected = Buffer.from('sha256=' + crypto.createHmac('sha256', SECRET).update(raw).digest('hex'), 'utf8');
+    if (sig.length !== expected.length || !crypto.timingSafeEqual(sig, expected)) {
+      res.writeHead(401); return res.end();
     }
-    
+    const event = JSON.parse(body);
+    const number = Number(event.pull_request?.number);
+    if (event.action === 'opened' && Number.isInteger(number)) {
+      // execFile with an argument array: no shell, so payload text cannot become a command.
+      execFile('npx', ['ruv-swarm', 'github', 'pr-init', String(number)], (err) => { if (err) console.error(err); });
+    }
     res.writeHead(200);
     res.end('OK');
-  }
+  });
 }).listen(3000);
 ```
 
