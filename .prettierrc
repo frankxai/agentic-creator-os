@@ -1,0 +1,6 @@
+{
+  "printWidth": 100,
+  "proseWrap": "preserve",
+  "endOfLine": "lf",
+  "trailingComma": "all"
+}
