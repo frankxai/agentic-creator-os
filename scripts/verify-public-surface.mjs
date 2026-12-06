@@ -130,10 +130,10 @@ function verifyVersion(canonical) {
 function verifyClaims(canonical, measured) {
   const metrics = {
     nonEmptySkillModules: {
-      expected: 174,
-      readme: 'Non-empty skill modules | 174',
-      quickstart: '174 non-empty skill modules',
-      claude: '174 Non-empty Skill Modules',
+      expected: 176,
+      readme: 'Non-empty skill modules | 176',
+      quickstart: '176 non-empty skill modules',
+      claude: '176 Non-empty Skill Modules',
     },
     emptySkillPlaceholders: {
       expected: 5,
@@ -148,10 +148,10 @@ function verifyClaims(canonical, measured) {
       claude: '85 Top-level Commands',
     },
     topLevelAgents: {
-      expected: 69,
-      readme: 'Top-level agent profiles | 69',
-      quickstart: '69 top-level agent profiles',
-      claude: '69 Top-level Agent Profiles',
+      expected: 83,
+      readme: 'Top-level agent profiles | 83',
+      quickstart: '83 top-level agent profiles',
+      claude: '83 Top-level Agent Profiles',
     },
     installableShellHooks: {
       expected: 9,

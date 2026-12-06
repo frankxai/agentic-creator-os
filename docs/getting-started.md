@@ -10,7 +10,7 @@ This guide walks you through setting up and using Agentic Creator OS with Claude
 
 ## Installation Methods
 
-`@frankx/agentic-creator-os` is not published on npm. Use the repository installer.
+The npm package is `@frankxai/agentic-creator-os`. The 15.0.0 tarball on npm was packed from a pre-release checkpoint, not from `main`, so use the repository installer until the next release is published from `main`.
 
 ### Method 1: Claude Code, Codex, or Grok
 
@@ -75,7 +75,7 @@ Open Claude Code and try:
 What skills are available?
 ```
 
-Claude will list the 62+ skills organized by category:
+Claude will list the installed skills, organized by category:
 - **Technical**: TDD, debugging, MCP architecture
 - **Creative**: Brand voice, content strategy, music production
 - **Business**: OCI services, product management

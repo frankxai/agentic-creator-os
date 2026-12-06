@@ -1,6 +1,6 @@
 {
   "name": "agentic-creator-os",
-  "version": "11.0.0",
+  "version": "15.0.0",
   "description": "Reusable skills, commands, agent profiles, hooks, and platform adapters for AI-assisted creative work.",
   "author": {
     "name": "Frank Riemer",
@@ -29,10 +29,10 @@
     "higgsfield"
   ],
   "stats": {
-    "nonEmptySkillModules": 174,
+    "nonEmptySkillModules": 176,
     "emptySkillPlaceholders": 5,
     "topLevelCommands": 85,
-    "topLevelAgents": 69,
+    "topLevelAgents": 83,
     "installableShellHooks": 9,
     "activationRules": 32,
     "verifiedBy": "npm run verify:public-surface"

@@ -11,7 +11,7 @@
 
 **[Quick start](QUICKSTART.md)** · **[Install](#install-from-source)** · **[Plugin](#one-plugin-five-practices)** · **[Architecture](#how-the-pieces-fit)** · **[Gallery](#visual-gallery)** · **[Contributing](CONTRIBUTING.md)** · **[Issues](https://github.com/frankxai/agentic-creator-os/issues)**
 
-<img src="docs/brand/acos-surface.svg" alt="Verified surface: 174 skill modules, 85 slash commands, 69 agent profiles, 9 shell hooks, 32 activation rules, 7 install targets" width="100%">
+<img src="docs/brand/acos-surface.svg" alt="Verified surface: 176 skill modules, 85 slash commands, 83 agent profiles, 9 shell hooks, 32 activation rules, 7 install targets" width="100%">
 
 <sub>Every number above is counted from the tree and enforced by <code>npm run verify:public-surface</code>.</sub>
 
@@ -19,31 +19,56 @@
 
 ---
 
-## What this repository is
+<p align="center">
+  <img src="docs/infographics/acos-hero.png" width="880" alt="Isometric illustration of a central orchestration hub connected by glowing paths to surrounding modules">
+</p>
 
-Agentic Creator OS (ACOS) is a public source repository for creator workflows that can be loaded into Claude Code or rendered as context for other coding agents. It contains:
+ACOS is a public source repository of AI workflows that you can install locally.
 
-- domain skills written as `SKILL.md` modules;
-- top-level slash-command definitions for Claude Code;
-- specialist agent profiles;
-- local hook source and configuration;
-- generators for Cursor, Windsurf, Gemini, Grok, Antigravity, and generic context files;
-- MCP server workspaces and an observatory catalog.
+## Quick start
 
-ACOS is a source distribution, not a hosted service. The current version metadata is `11.0.0`.
+```bash
+git clone https://github.com/frankxai/agentic-creator-os.git
+cd agentic-creator-os
+./install.sh --platform=claude
+```
+
+## Pick one install path
+
+| Path | Choose it when |
+|---|---|
+| Repository installer (`./install.sh`) | You want the full system: every skill group, command, agent profile, and hook in this repository. |
+| Claude plugin marketplace (`creator-os-core`) | You want a small first install: five skills and the `/acos` command. See [One plugin, five practices](#one-plugin-five-practices). |
+| [claude-skills-library](https://github.com/frankxai/claude-skills-library) | You want individual skills without the rest of ACOS. Its README has the install steps. |
 
 ## Verified public surface
+
+**Status:** Wave 0 (Experimental/Development)
 
 The repository currently contains:
 
 | Surface | Count | Definition |
 |---|---:|---|
-| Non-empty skill modules | 174 | Non-empty `.claude/skills/**/SKILL.md` files |
+| Non-empty skill modules | 176 | Non-empty `.claude/skills/**/SKILL.md` files |
 | Empty skill placeholders | 5 | Tracked `SKILL.md` paths with no content; not counted as modules |
 | Top-level slash commands | 85 | `.claude/commands/*.md`, excluding the directory context file |
-| Top-level agent profiles | 69 | `.claude/agents/*.{md,json}`, excluding the directory context file |
+| Top-level agent profiles | 83 | `.claude/agents/*.{md,json}`, excluding the directory context file |
 | Installable shell hooks | 9 | Top-level `.claude/hooks/*.sh` files copied by the Claude installer |
 | Activation rules | 32 | Entries in `.claude/skill-rules.json` |
+
+### What this is not
+
+- This is not a managed SaaS or cloud service.
+- This is not a replacement for domain expertise or human accountability.
+- This is not an autonomous background worker; it requires an operator and a harness.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [QUICKSTART.md](QUICKSTART.md) | Detailed installation and first-run guide |
+| [CLAUDE.md](CLAUDE.md) | Project behavior, DNA, and capabilities |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guidelines and review process |
 
 These numbers are generated from the tree. `npm run verify:public-surface` fails if the counts, version metadata, install smoke test, or public license and marketplace statements drift.
 
@@ -118,13 +143,17 @@ The separate [agentic-creator-skills](https://github.com/frankxai/agentic-creato
 `tools/receipt-check/check-receipt.mjs` answers yes or no for one practice receipt. Yes means the five fields match the public rules. The checker sets `signed` to false. A yes is not a human signature and not a lab attestation.
 
 ```bash
-node --test tools/receipt-check/check-receipt.test.mjs
+npm run test:receipt
 node tools/receipt-check/serve.mjs
 ```
 
 `POST /check` takes the receipt JSON. `POST /mcp` accepts `initialize`, `tools/list`, and `tools/call` for `check_practice_receipt`. The server listens on `127.0.0.1` and `RECEIPT_PORT` (default 8787). It is a local check, not a public registry.
 
 ## How the pieces fit
+
+<p align="center">
+  <img src="docs/infographics/acos-how-it-works.svg" width="880" alt="Flow diagram: the operator uses a harness, which reaches the /acos router, then commands, skills, agent profiles, and safety hooks, ending in files the operator reviews">
+</p>
 
 ```mermaid
 flowchart LR
@@ -190,6 +219,24 @@ Read CLAUDE.md and AGENTS.md, then show the ACOS capabilities relevant to this r
 Plan a creator workflow using only skills that exist in .claude/skills.
 Review the proposed workflow and identify every external dependency before execution.
 ```
+
+## Agent OS: your own C-suite of agents
+
+Nine Generals (CEO, CTO, CMO, CFO, COO, CPO, CAIO, CHRO, CCO), compiled from one
+shared Expertise Kernel. Each keeps its own memory, delegates to skills and
+worker agents, reads your identity files, and stops at your gates. Optional
+Domain Queens route each brand's work to its Generals. A scanner scores every
+skill, agent, and command you can load, and a daily CI check keeps the whole
+setup from drifting. Dependency-free Node; no install step.
+
+```bash
+npm run agents:init <you>                            # your instance from the template
+node scripts/agent-compile.mjs --instance <you>      # your Generals
+npm run estate:audit -- --repos <dir> --md audit.md
+```
+
+Start with [docs/agent-os/ADOPT.md](docs/agent-os/ADOPT.md); the full design is
+in [docs/agent-os/](docs/agent-os/README.md).
 
 ## Verification
 
