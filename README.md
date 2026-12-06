@@ -19,10 +19,6 @@
 
 ---
 
-<p align="center">
-  <img src="docs/infographics/acos-hero.png" width="880" alt="Isometric illustration of a central orchestration hub connected by glowing paths to surrounding modules">
-</p>
-
 ACOS is a public source repository of AI workflows that you can install locally.
 
 ## Quick start
@@ -182,6 +178,8 @@ The files provide instructions and tooling. Whether a skill activates, a command
 <div align="center">
 
 <img src="docs/infographics/acos-hero-omega.png" alt="Agentic Creator OS — FRANK-Ω command center concept art" width="88%">
+
+<img src="docs/infographics/acos-hero.png" alt="Isometric illustration of a central orchestration hub connected by glowing paths to surrounding modules" width="88%">
 
 <table>
   <tr>
