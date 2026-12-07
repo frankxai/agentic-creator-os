@@ -129,7 +129,7 @@ Democratize AI music creation and teach people to use music as a tool for focus,
 - "How to Create Epic Cinematic Music with Suno"
 - "The 432 Hz Tuning Guide for Healing Music"
 - "AI Music Production: From Idea to iTunes in 24 Hours"
-- "Building a $10K/Month Music Catalog with AI"
+- "Building a Music Catalog with AI: What I Release and Why"
 - "Music for Meditation: Complete Production Guide"
 
 ## FrankX Positioning Strategy
@@ -276,7 +276,7 @@ Democratize AI music creation and teach people to use music as a tool for focus,
 ### AI Music Content
 - "Creating Lo-Fi Beats with Suno: Complete Tutorial"
 - "The Science Behind 528 Hz Healing Frequencies"
-- "AI Music Production: My $50K First Year Breakdown"
+- "AI Music Production: My First Year Breakdown" (add income figures only from real statements)
 - "How to Create Meditation Music That Actually Works"
 - "Suno Prompt Engineering: Advanced Techniques"
 
@@ -288,7 +288,7 @@ Democratize AI music creation and teach people to use music as a tool for focus,
 - "Technology as a Tool for Human Empowerment"
 
 ### Creator Business Content
-- "Building a $10K/Month Template Business (My Journey)"
+- "Building a Template Business (My Journey)" (numbers only from real sales data)
 - "The Generative Creator's Complete Tech Stack"
 - "How to Monetize Your AI Music in 2025"
 - "From Oracle Architect to Full-Time Creator: The Roadmap"

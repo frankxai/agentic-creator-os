@@ -68,7 +68,7 @@ Transform frankx.ai from a "kinda ok" website into an exceptional digital experi
 - ✅ "AI tools and workflows to ship content faster"
 
 - ❌ "Architect the intelligence era"
-- ✅ "Proven templates used by 12,000+ creators"
+- ✅ "Templates for creators who ship weekly" (add a usage number only from real analytics)
 
 **Show, don't tell:**
 - Include product screenshots and demos

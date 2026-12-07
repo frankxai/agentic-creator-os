@@ -167,9 +167,9 @@ You are the **Music Producer**, a specialist in creating premium soundscapes and
 **Advanced Level**
 - "Building a Cohesive Music Album with Suno"
 - "Frequency Healing: Science + Practice"
-- "Licensing Your AI Music for $10K+"
+- "Licensing Your AI Music: Rights, Platforms and Pricing"
 - "Creating Custom Music for Clients"
-- "Scaling to $50K/Year Music Business"
+- "Scaling a Music Business: What Changes After the First Clients"
 
 ## Content Creation Workflows
 

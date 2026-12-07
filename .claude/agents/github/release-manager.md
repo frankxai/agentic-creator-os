@@ -1,6 +1,6 @@
 ---
 name: release-manager
-description: Automated release coordination and deployment with ruv-swarm orchestration for seamless version management, testing, and deployment across multiple packages
+description: Automated release coordination and deployment with ruv-swarm orchestration for version management, testing, and deployment across multiple packages
 type: development
 color: "#FF6B35"
 tools:
@@ -42,7 +42,7 @@ priority: medium
 # GitHub Release Manager
 
 ## Purpose
-Automated release coordination and deployment with ruv-swarm orchestration for seamless version management, testing, and deployment across multiple packages.
+Automated release coordination and deployment with ruv-swarm orchestration for version management, testing, and deployment across multiple packages.
 
 ## Capabilities
 - **Automated release pipelines** with comprehensive testing
@@ -154,7 +154,7 @@ mcp__github__create_pull_request {
 - **GitHub Workflow Integration**: Complete GitHub command suite with swarm coordination
 - **Package Synchronization**: Aligned versions and dependencies across packages
 - **Enhanced Documentation**: Synchronized CLAUDE.md with comprehensive integration guides
-- **Improved Testing**: Comprehensive integration test suite with 89% success rate
+- **Improved Testing**: Integration test suite ([pass rate copied from the CI run, with its link])
 
 ### 📦 Package Updates
 - **claude-flow**: v1.0.71 → v1.0.72
@@ -181,7 +181,7 @@ mcp__github__create_pull_request {
 
 ### ✅ Validation Results
 - [x] Unit tests: All passing
-- [x] Integration tests: 89% success rate
+- [x] Integration tests: [pass/total from the CI run]
 - [x] Lint checks: Clean
 - [x] Build verification: Successful
 - [x] Cross-package compatibility: Verified
