@@ -290,7 +290,8 @@ jobs:
           echo "$REVIEW_OUTPUT" | gh pr review $PR_NUM --comment -F -
           
           # Update PR status. Never auto-approve from model output: a diff can contain the word
-          # "approved" and steer the result. Approval stays with a human or a separate gated checker.
+          # "approved" and steer the result. Approval stays with a human or a separate gated checker;
+          # branch protection rules keep the final call.
           if echo "$REVIEW_OUTPUT" | grep -q "changes-requested"; then
             gh pr review $PR_NUM --request-changes -b "See review comments above"
           fi

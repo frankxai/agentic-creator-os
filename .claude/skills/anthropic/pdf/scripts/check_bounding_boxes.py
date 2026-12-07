@@ -17,8 +17,12 @@ class RectAndField:
 # Returns a list of messages that are printed to stdout for Claude to read.
 def get_bounding_box_messages(fields_json_stream) -> list[str]:
     messages = []
-    fields = json.load(fields_json_stream)
-    messages.append(f"Read {len(fields['form_fields'])} fields")
+    try:
+        fields = json.load(fields_json_stream)
+    except json.JSONDecodeError:
+        fields = {}
+    form_fields = fields.get("form_fields", [])
+    messages.append(f"Read {len(form_fields)} fields")
 
     def rects_intersect(r1, r2):
         disjoint_horizontal = r1[0] >= r2[2] or r1[2] <= r2[0]

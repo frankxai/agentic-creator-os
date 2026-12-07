@@ -29,10 +29,10 @@ mcp__agentic-payments__create_active_mandate({
   expires_at: "2025-12-31T23:59:59Z"
 })
 
-// Sign Mandate with Ed25519
+// Sign Mandate with Ed25519 (keys stay server-side; reference a signer, never pass private keys)
 mcp__agentic-payments__sign_mandate({
   mandate_id: "mandate_abc123",
-  private_key_hex: "ed25519_private_key"
+  signer_id: "kms://payments/ed25519-signer-1"
 })
 
 // Verify Mandate Signature

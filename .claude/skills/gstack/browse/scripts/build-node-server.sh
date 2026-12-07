@@ -35,6 +35,7 @@ perl -pi -e 's|import { Database } from "bun:sqlite";|const Database = null; // 
   echo 'import { fileURLToPath as _ftp } from "node:url";'
   echo 'import { dirname as _dn } from "node:path";'
   echo 'const __browseNodeSrcDir = _dn(_dn(_ftp(import.meta.url))) + "/src";'
+  echo 'import { createRequire } from "node:module";'
   echo '{ const _r = createRequire(import.meta.url); _r("./bun-polyfill.cjs"); }'
   echo '// ── end compatibility ──'
   tail -n +2 "$DIST_DIR/server-node.mjs"

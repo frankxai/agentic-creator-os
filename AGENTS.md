@@ -50,3 +50,19 @@ loop, commands, mesh, always-on) live in `docs/agent-os/`. Domain Queens come fr
 - Never weaken safety hooks, circuit breakers, audit trails, or self-modify gates without an explicit operator decision.
 - Treat ACOS as a shared substrate. Backward compatibility matters.
 - If changing public package behavior, update docs and versioning intentionally.
+
+## Skill spine
+
+Four owned skills are canonical. Read on demand, never inlined.
+
+- `ambition` - sizes the work before any work starts.
+- `spec-spine` - the only spec entry point; acceptance criteria a stranger can check.
+- `outside-judge` - the only authority on done; rung 1 (reading the diff) is not evidence.
+- `agent-loop` - PLAN -> BUILD -> VERIFY -> RECORD with a state file at `.loop/<slug>.md`.
+
+Two routers index the vendored upstream sets: `pstack` for `cursor/plugins/pstack` and
+`agent-skills` for `addyosmani/agent-skills` 0.6.19. Bodies are read on demand from
+`C:\Users\frank\.claude\skills-vendor\` and are not copied into the repo.
+
+Ambition raises the standard, not the permissions. Money, credentials, publish, merge and
+delete stay with Frank.
