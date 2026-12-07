@@ -16,9 +16,9 @@ if [ -z "$CMD" ]; then
   CMD=$(printf '%s' "$INPUT" | python3 -c 'import sys,json; print(json.loads(sys.stdin.read()).get("tool_input",{}).get("command",""))' 2>/dev/null || true)
 fi
 
-# If we still couldn't extract a command, allow
+# If we still couldn't extract a command, fail closed: ask the user to confirm
 if [ -z "$CMD" ]; then
-  echo '{}'
+  echo '{"permissionDecision":"ask","message":"Could not parse command from hook input; please confirm before proceeding."}'
   exit 0
 fi
 

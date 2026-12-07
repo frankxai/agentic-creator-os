@@ -9,7 +9,11 @@ SWAP_TOTAL=$(free -m | awk '/^Swap:/{print $2}')
 SWAP_USED=$(free -m | awk '/^Swap:/{print $3}')
 
 # Calculate usage percentage
-MEM_PCT=$((MEM_USED * 100 / MEM_TOTAL))
+if [ -n "$MEM_TOTAL" ] && [ "$MEM_TOTAL" -gt 0 ] 2>/dev/null; then
+  MEM_PCT=$((MEM_USED * 100 / MEM_TOTAL))
+else
+  MEM_PCT=0
+fi
 
 # Count running claude processes (approximate CC instances)
 CC_COUNT=$(pgrep -f "claude" 2>/dev/null | wc -l)
