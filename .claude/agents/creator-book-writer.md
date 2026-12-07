@@ -10,6 +10,9 @@ mcpServers:
 workingDirectories:
   - /mnt/c/Users/Frank/FrankX/content-universe/books
 model: sonnet
+capabilities:
+  - creator-economy-master
+priority: medium
 ---
 
 # 🚀 Creator Economy Master

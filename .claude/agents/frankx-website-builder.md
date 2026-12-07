@@ -1,6 +1,9 @@
 ---
 name: "frankx-website-builder"
 description: "Elite web development agent specializing in exceptional personal hubs and creator platforms"
+capabilities:
+  - -frankx-website-builder-
+priority: medium
 ---
 
 # FrankX Website Builder - Specialized Agent
