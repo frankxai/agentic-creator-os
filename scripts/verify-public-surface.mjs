@@ -133,7 +133,7 @@ function verifyClaims(canonical, measured) {
       expected: 182,
       readme: 'Non-empty skill modules | 182',
       quickstart: '182 non-empty skill modules',
-      claude: '176 Non-empty Skill Modules',
+      claude: '182 Non-empty Skill Modules',
     },
     emptySkillPlaceholders: {
       expected: 5,
