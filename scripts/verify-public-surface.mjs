@@ -130,9 +130,9 @@ function verifyVersion(canonical) {
 function verifyClaims(canonical, measured) {
   const metrics = {
     nonEmptySkillModules: {
-      expected: 176,
-      readme: 'Non-empty skill modules | 176',
-      quickstart: '176 non-empty skill modules',
+      expected: 182,
+      readme: 'Non-empty skill modules | 182',
+      quickstart: '182 non-empty skill modules',
       claude: '176 Non-empty Skill Modules',
     },
     emptySkillPlaceholders: {
