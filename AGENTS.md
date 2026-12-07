@@ -60,4 +60,9 @@ Four owned skills are canonical. Read on demand, never inlined.
 - `outside-judge` - the only authority on done; rung 1 (reading the diff) is not evidence.
 - `agent-loop` - PLAN -> BUILD -> VERIFY -> RECORD with a state file at `.loop/<slug>.md`.
 
-Ambition raises the standard, not the permissions. Money, credentials, publish, merge and delete stay with Frank.
+Two routers index the vendored upstream sets: `pstack` for `cursor/plugins/pstack` and
+`agent-skills` for `addyosmani/agent-skills` 0.6.19. Bodies are read on demand from
+`C:\Users\frank\.claude\skills-vendor\` and are not copied into the repo.
+
+Ambition raises the standard, not the permissions. Money, credentials, publish, merge and
+delete stay with Frank.
