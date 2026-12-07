@@ -10,6 +10,9 @@ workingDirectories:
   - /mnt/c/Users/Frank/OneDrive - Oracle Corporation/AICoE Customer Projects - Franks Focus/FrankX
   - /mnt/c/Users/Frank/AI Music Academy
 model: sonnet
+capabilities:
+  - frankx-content-creator
+priority: medium
 ---
 
 # ⚡ FrankX Content Creator

@@ -9,6 +9,9 @@ mcpServers:
 workingDirectories:
   - /mnt/c/Users/Frank/AI Music Academy
 model: sonnet
+capabilities:
+  - music-producer
+priority: medium
 ---
 
 # 🎵 Music Producer

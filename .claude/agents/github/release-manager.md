@@ -34,6 +34,9 @@ hooks:
   notification: |
     echo "📢 Sending release notifications to stakeholders..."
     npx ruv-swarm hook notification --mode release-manager
+capabilities:
+  - release-manager
+priority: medium
 ---
 
 # GitHub Release Manager
