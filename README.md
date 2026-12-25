@@ -4,16 +4,16 @@
 
 <br>
 
-[![Version](https://img.shields.io/badge/version-11.0.0-22d3ee?style=for-the-badge&labelColor=0b1022)](package.json)
+[![Version](https://img.shields.io/badge/version-15.0.0-22d3ee?style=for-the-badge&labelColor=0b1022)](package.json)
 [![License](https://img.shields.io/badge/license-Apache--2.0-a855f7?style=for-the-badge&labelColor=0b1022)](LICENSE)
 [![CI](https://img.shields.io/github/actions/workflow/status/frankxai/agentic-creator-os/ci.yml?branch=main&style=for-the-badge&labelColor=0b1022&label=CI)](https://github.com/frankxai/agentic-creator-os/actions/workflows/ci.yml)
 [![Harnesses](https://img.shields.io/badge/Claude%20·%20Codex%20·%20Grok%20·%20Cursor%20·%20Gemini-0b1022?style=for-the-badge&labelColor=0b1022&color=1f2937)](#install-from-source)
 
 **[Quick start](QUICKSTART.md)** · **[Install](#install-from-source)** · **[Plugin](#one-plugin-five-practices)** · **[Architecture](#how-the-pieces-fit)** · **[Gallery](#visual-gallery)** · **[Contributing](CONTRIBUTING.md)** · **[Issues](https://github.com/frankxai/agentic-creator-os/issues)**
 
-<img src="docs/brand/acos-surface.svg" alt="Verified surface: 176 skill modules, 85 slash commands, 83 agent profiles, 9 shell hooks, 32 activation rules, 7 install targets" width="100%">
+<img src="docs/brand/acos-surface.svg" alt="Verified surface: 182 skill modules, 85 slash commands, 83 agent profiles, 9 shell hooks, 32 activation rules, 7 install targets" width="100%">
 
-<sub>Every number above is counted from the tree and enforced by <code>npm run verify:public-surface</code>.</sub>
+<sub>The skill, command, agent, hook, and rule numbers are counted from the tree. <code>npm run verify:public-surface</code> fails if they drift.</sub>
 
 </div>
 
@@ -29,12 +29,17 @@ cd agentic-creator-os
 ./install.sh --platform=claude
 ```
 
+Then open Claude Code in any folder and type `/acos`. It asks what you are making.
+
+That installs everything. For a small creator set, add `--minimal`: ten skills (voice and memory, hooks, video scripts, image and video, music, content strategy, social posts, newsletter) and three commands, with no agent profiles.
+
 ## Pick one install path
 
 | Path | Choose it when |
 |---|---|
-| Repository installer (`./install.sh`) | You want the full system: every skill group, command, agent profile, and hook in this repository. |
-| Claude plugin marketplace (`creator-os-core`) | You want a small first install: five skills and the `/acos` command. See [One plugin, five practices](#one-plugin-five-practices). |
+| Repository installer, small set (`./install.sh --platform=claude --minimal`) | You make videos, music, posts, or newsletters and want only the skills for that. |
+| Repository installer, everything (`./install.sh --platform=claude`) | You want every non-empty skill, top-level command, and top-level agent profile in this repository. |
+| Claude plugin marketplace (`creator-os-core`) | You work in code repositories and want five working practices and a different, shorter `/acos` command. See [One plugin, five practices](#one-plugin-five-practices). |
 | [claude-skills-library](https://github.com/frankxai/claude-skills-library) | You want individual skills without the rest of ACOS. Its README has the install steps. |
 
 ## Verified public surface
@@ -49,8 +54,10 @@ The repository currently contains:
 | Empty skill placeholders | 5 | Tracked `SKILL.md` paths with no content; not counted as modules |
 | Top-level slash commands | 85 | `.claude/commands/*.md`, excluding the directory context file |
 | Top-level agent profiles | 83 | `.claude/agents/*.{md,json}`, excluding the directory context file |
-| Installable shell hooks | 9 | Top-level `.claude/hooks/*.sh` files copied by the Claude installer |
+| Installable shell hooks | 9 | Top-level `.claude/hooks/*.sh` files copied by the Claude installer. Copied, not turned on |
 | Activation rules | 32 | Entries in `.claude/skill-rules.json` |
+
+The skill count includes skills nested inside other folders. It does not include the top-level `skills/` folder, which the installer also copies. The installer prints how many skills it wrote.
 
 ### What this is not
 
@@ -79,9 +86,11 @@ cd agentic-creator-os
 ./install.sh --platform=claude
 ```
 
-`--dry-run` prints the files that would be created or replaced and writes nothing. The second command writes.
+`--dry-run` lists every file that would be created, marks each clash with `STOP`, and writes nothing. The second command writes.
 
-The Claude path copies the repository's skill groups, top-level commands, agent profiles, shell hooks, hook configuration, activation rules, and state metadata into `CLAUDE_HOME` (or `~/.claude` by default).
+The Claude path copies skills from `.claude/skills` and `skills/`, top-level commands, agent profiles, hook scripts, and activation rules into `CLAUDE_HOME` (or `~/.claude` by default). If both skill folders have the same name, `.claude/skills` wins. Skills that are still empty files are left out.
+
+The installer does not turn hooks on. The scripts sit in `acos/hooks` until you register them in the profile's `settings.json`. Until then nothing is logged, blocked, or learned in the background, and the activation rules do nothing. Claude Code still picks skills by their descriptions.
 
 Before installing into an existing profile, inspect the script and back up your profile. The Claude installer checks every file it would copy before writing anything: a differing file or symlinked destination stops the install instead of replacing your work. An unchanged repeat install skips identical files. It still writes ACOS-owned `acos/state.json`; there is no automatic uninstall or rollback yet. `--target` controls project files for other platforms, not the Claude profile path; set `CLAUDE_HOME` to choose an isolated Claude destination.
 
@@ -92,6 +101,8 @@ export CLAUDE_HOME="$(mktemp -d)"
 ./install.sh --platform=claude --minimal
 find "$CLAUDE_HOME" -type f | sort
 ```
+
+`CLAUDE_HOME` is read by this installer, not by Claude Code. To open Claude Code with that profile, run `CLAUDE_CONFIG_DIR="$CLAUDE_HOME" claude`.
 
 Other platform flags generate context or harness-specific files:
 
@@ -108,7 +119,7 @@ Those generators are present in the tree. They should not be read as a claim tha
 
 ## One plugin, five practices
 
-The full source install above copies the whole catalog. For a first install, add this repository as a marketplace and install `creator-os-core`. It contains five skills and the `/acos` command: start safely, review a diff, write in a stated voice, run the project's checks, and hand off without secrets.
+The full source install above copies the whole catalog. To work through the plugin system instead, add this repository as a marketplace and install `creator-os-core`. It contains five skills and the `/acos` command: start safely, review a diff, write in a stated voice, run the project's checks, and hand off without secrets.
 
 ```bash
 # Claude Code
@@ -206,6 +217,7 @@ AGENTS.md                    Repository-specific agent instructions
 .claude/skill-rules.json     Activation rules
 .claude/commands/acos.md     Main router command
 .claude/skills/              Skill source
+skills/                      More skill source, also installed
 .claude/agents/              Agent profiles
 .claude/hooks/               Hook source
 ```
@@ -214,7 +226,7 @@ Useful first prompts:
 
 ```text
 Read CLAUDE.md and AGENTS.md, then show the ACOS capabilities relevant to this repository.
-Plan a creator workflow using only skills that exist in .claude/skills.
+Plan a creator workflow using only skills that exist in .claude/skills and skills.
 Review the proposed workflow and identify every external dependency before execution.
 ```
 

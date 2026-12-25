@@ -57,7 +57,7 @@ show_help() {
     echo "Usage: ./install.sh [OPTIONS]"
     echo ""
     echo "Platform Options:"
-    echo "  --platform=claude     Claude Code (full features: commands, skills, agents, hooks)"
+    echo "  --platform=claude     Claude Code (skills, commands, agent profiles; hook scripts are copied but not turned on)"
     echo "  --platform=cursor     Cursor (generates .cursorrules with embedded skills)"
     echo "  --platform=windsurf   Windsurf (generates .windsurfrules)"
     echo "  --platform=gemini     Gemini Code Assist (generates GEMINI.md)"
@@ -68,11 +68,11 @@ show_help() {
     echo ""
     echo "Install Modes:"
     echo "  (default)             Writes the selected platform."
-    echo "  --dry-run             Print what would change and write nothing."
+    echo "  --dry-run             List every file that would be created, and every clash. Writes nothing."
     echo "  --full                Full installation (all skills + MCP servers)"
-    echo "  --minimal             Core skills only"
-    echo "  --skills-only         Skills without commands/agents"
-    echo "  --hooks-only          v10 safety hooks only (Claude Code)"
+    echo "  --minimal             Claude Code: ten creator skills and three commands, no agents"
+    echo "  --skills-only         Claude Code: skills without commands/agents"
+    echo "  --hooks-only          Claude Code: hook scripts only (you register them yourself)"
     echo "  --mcp-only            MCP servers only"
     echo ""
     echo "Other:"
@@ -83,6 +83,7 @@ show_help() {
     echo "Examples:"
     echo "  ./install.sh --dry-run                 # Preview the detected platform"
     echo "  ./install.sh --platform=claude        # Write the Claude profile"
+    echo "  ./install.sh --platform=claude --minimal  # Small creator set"
     echo "  ./install.sh --platform=cursor         # Cursor-specific install"
     echo "  ./install.sh --platform=grok           # Grok Build full harness (GROK.md + .grok/ seeds from adapter)"
     echo "  ./install.sh --platform=antigravity    # AGY scaffold (5-fleet parity + grok-personal; creates .antigravity/ + harnesses/antigravity/ minimal, reversible; see ACOS adapters parity 2026-06-02)"
@@ -171,19 +172,22 @@ check_claude_source_path() {
     [ ! -L "$PROJECT_DIR" ] || error "Refusing a symlinked installer root: $PROJECT_DIR"
 }
 
+# Sets TARGET_PROBLEM and returns 1 when source must not be copied to target.
 check_claude_target() {
     local source="$1"
     local target="$2"
     local path="$target"
 
-    [ ! -L "$source" ] || error "Refusing a symlinked installer source: $source"
+    TARGET_PROBLEM=""
+    [ ! -L "$source" ] || { TARGET_PROBLEM="Refusing a symlinked installer source: $source"; return 1; }
 
     # A symlink at any destination ancestor could redirect a profile copy
     # outside the path the user inspected.
     while [ "$path" != "." ] && [ "$path" != "/" ]; do
-        [ ! -L "$path" ] || error "Refusing a symlinked Claude destination: $path"
+        [ ! -L "$path" ] || { TARGET_PROBLEM="Refusing a symlinked Claude destination: $path"; return 1; }
         if [ "$path" != "$target" ] && [ -e "$path" ] && [ ! -d "$path" ]; then
-            error "Refusing a non-directory Claude destination ancestor: $path. No files were copied."
+            TARGET_PROBLEM="Refusing a non-directory Claude destination ancestor: $path"
+            return 1
         fi
         case "$path" in
             */*) path="${path%/*}"; [ -n "$path" ] || path="/" ;;
@@ -193,151 +197,244 @@ check_claude_target() {
 
     if [ -e "$target" ]; then
         [ -f "$target" ] && cmp -s "$source" "$target" ||
-            error "Existing Claude file differs: $target. Back it up or use an isolated CLAUDE_HOME; no files were copied."
+            { TARGET_PROBLEM="Existing Claude file differs: $target"; return 1; }
+    fi
+}
+
+# The state file is rewritten on every install, so only its type is checked.
+check_claude_state() {
+    local state="$1/acos/state.json"
+    TARGET_PROBLEM=""
+    if [ -L "$state" ]; then
+        TARGET_PROBLEM="Refusing a symlinked ACOS state file: $state"; return 1
+    elif [ -e "$state" ] && [ ! -f "$state" ]; then
+        TARGET_PROBLEM="Refusing a non-file ACOS state destination: $state"; return 1
+    fi
+}
+
+# The --minimal set: memory and voice, hooks, scripts, image and video, music,
+# strategy, social posts, newsletter. The commands are the ones that need more
+# than their skill; /hook and the rest already come from the skills themselves.
+MINIMAL_SKILLS="creator-productivity brand-voice hook video-script multimodal-studio suno-ai-mastery suno-prompt-architect content-strategy social-media newsletter"
+MINIMAL_COMMANDS="acos studio generate-video"
+
+plan_file() {
+    PLAN_SOURCES+=("$1")
+    PLAN_TARGETS+=("$2")
+}
+
+# Adds one folder to the plan under skills/<folder name>. The first folder with
+# a name wins, and a folder whose SKILL.md is empty is left out.
+plan_skill_folder() {
+    local dir="${1%/}" claude_home="$2" source
+    local name="${dir##*/}"
+
+    check_claude_source_path "$dir"
+    if [ -f "$dir/SKILL.md" ] && [ ! -s "$dir/SKILL.md" ]; then
+        EMPTY_SKILLS=$((EMPTY_SKILLS + 1))
+        return 0
+    fi
+    case "$PLANNED_SKILLS" in *"/$name/"*) return 0 ;; esac
+    PLANNED_SKILLS="$PLANNED_SKILLS$name/"
+    if [ -f "$dir/SKILL.md" ]; then SKILL_COUNT=$((SKILL_COUNT + 1)); fi
+    while IFS= read -r -d '' source; do
+        plan_file "$source" "$claude_home/skills/$name/${source#"$dir"/}"
+    done < <(find "$dir" \( -type f -o -type l \) -print0)
+}
+
+# Fills PLAN_SOURCES and PLAN_TARGETS. The dry run, the clash check, and the
+# copy all read this one list, so they cannot disagree.
+plan_claude_code() {
+    local claude_home="$1" mode="$2" source name
+    local claude_source="$PROJECT_DIR/.claude"
+
+    PLAN_SOURCES=() PLAN_TARGETS=() PLANNED_SKILLS="/"
+    SKILL_COUNT=0 EMPTY_SKILLS=0 COMMAND_COUNT=0 AGENT_COUNT=0 HOOK_COUNT=0 RULE_COUNT=0
+
+    if [ "$mode" = "minimal" ]; then
+        for name in $MINIMAL_SKILLS; do
+            for source in "$claude_source/skills/$name" "$PROJECT_DIR/skills/$name"; do
+                if [ -f "$source/SKILL.md" ]; then plan_skill_folder "$source" "$claude_home"; fi
+            done
+            case "$PLANNED_SKILLS" in
+                *"/$name/"*) ;;
+                *) error "This copy of ACOS has no $name skill. No files were copied." ;;
+            esac
+        done
+        for name in $MINIMAL_COMMANDS; do
+            check_claude_source_path "$claude_source/commands"
+            [ -f "$claude_source/commands/$name.md" ] ||
+                error "This copy of ACOS has no $name command. No files were copied."
+            plan_file "$claude_source/commands/$name.md" "$claude_home/commands/$name.md"
+            COMMAND_COUNT=$((COMMAND_COUNT + 1))
+        done
+        return 0
+    fi
+
+    if [ "$mode" != "hooks" ]; then
+        # Claude Code reads skills/<name>/SKILL.md, so category folders such as
+        # skills/technical/<name> are flattened. Order decides who wins a name.
+        check_claude_source_path "$claude_source/skills"
+        check_claude_source_path "$PROJECT_DIR/skills"
+        for source in "$claude_source/skills"/*/SKILL.md "$PROJECT_DIR/skills"/*/SKILL.md \
+                      "$PROJECT_DIR/skills"/*/*/SKILL.md; do
+            if [ -f "$source" ]; then plan_skill_folder "${source%/SKILL.md}" "$claude_home"; fi
+        done
+        # Support folders without a SKILL.md of their own.
+        for source in "$claude_source/skills"/*/; do
+            if [ -d "$source" ] && [ ! -f "$source/SKILL.md" ]; then
+                plan_skill_folder "$source" "$claude_home"
+            fi
+        done
+    fi
+
+    if [ "$mode" != "hooks" ] && [ "$mode" != "skills" ]; then
+        if [ -f "$claude_source/skill-rules.json" ]; then
+            plan_file "$claude_source/skill-rules.json" "$claude_home/skill-rules.json"
+            RULE_COUNT=$(grep -c '^ *"skill": ' "$claude_source/skill-rules.json" || true)
+        fi
+        # CLAUDE.md in these folders is a note about the folder, not a command or agent.
+        check_claude_source_path "$claude_source/commands"
+        for source in "$claude_source/commands"/*.md; do
+            [ -f "$source" ] && [ "${source##*/}" != "CLAUDE.md" ] || continue
+            plan_file "$source" "$claude_home/commands/${source##*/}"
+            COMMAND_COUNT=$((COMMAND_COUNT + 1))
+        done
+        check_claude_source_path "$claude_source/agents"
+        for source in "$claude_source/agents"/*.md "$claude_source/agents"/*.json; do
+            [ -f "$source" ] && [ "${source##*/}" != "CLAUDE.md" ] || continue
+            plan_file "$source" "$claude_home/agents/${source##*/}"
+            AGENT_COUNT=$((AGENT_COUNT + 1))
+        done
+    fi
+
+    if [ "$mode" != "skills" ]; then
+        check_claude_source_path "$claude_source/hooks"
+        for source in "$claude_source/hooks"/*.sh; do
+            [ -f "$source" ] || continue
+            plan_file "$source" "$claude_home/acos/hooks/${source##*/}"
+            HOOK_COUNT=$((HOOK_COUNT + 1))
+        done
+        for name in hooks.json agent-iam.json; do
+            if [ -f "$claude_source/$name" ]; then
+                plan_file "$claude_source/$name" "$claude_home/acos/$name"
+            fi
+        done
     fi
 }
 
 preflight_claude_code() {
-    local claude_home="$1"
-    local skill_dir source relative name
+    local claude_home="$1" i
 
     # Check every destination before creating even the first directory. A
     # successful repeat install may skip identical files, but user edits stop
     # the entire install rather than being replaced midway through it.
-    check_claude_source_path "$PROJECT_DIR/.claude/skills"
-    for skill_dir in "$PROJECT_DIR/.claude/skills"/*/; do
-        skill_dir="${skill_dir%/}"
-        [ -d "$skill_dir" ] || continue
-        check_claude_source_path "$skill_dir"
-        name=$(basename "$skill_dir")
-        [ "$name" = "CLAUDE.md" ] && continue
-        while IFS= read -r -d '' source; do
-            relative="${source#"$skill_dir"}"
-            check_claude_target "$source" "$claude_home/skills/$name/$relative"
-        done < <(find "$skill_dir" \( -type f -o -type l \) -print0)
+    for ((i = 0; i < ${#PLAN_SOURCES[@]}; i++)); do
+        check_claude_target "${PLAN_SOURCES[$i]}" "${PLAN_TARGETS[$i]}" ||
+            error "$TARGET_PROBLEM. No files were copied. Run the same command with --dry-run to list every clash, then move those files or use an isolated CLAUDE_HOME."
     done
+    check_claude_state "$claude_home" || error "$TARGET_PROBLEM. No files were copied."
+}
 
-    if [ -f "$PROJECT_DIR/.claude/skill-rules.json" ]; then
-        check_claude_target "$PROJECT_DIR/.claude/skill-rules.json" "$claude_home/skill-rules.json"
+copy_new_file() {
+    local source="$1" target="$2"
+
+    # Only an identical file gets this far, because the preflight stops on others.
+    if [ ! -e "$target" ]; then
+        [ -d "${target%/*}" ] || mkdir -p "${target%/*}"
+        # noclobber makes the shell refuse a file that appeared after the
+        # preflight. It works the same everywhere; cp -n does not.
+        set -C
+        cat "$source" > "$target" || error "Could not create $target. The install is incomplete; no existing file was replaced."
+        set +C
+        if [ -x "$source" ]; then chmod +x "$target"; fi
     fi
-    check_claude_source_path "$PROJECT_DIR/.claude/commands"
-    for source in "$PROJECT_DIR/.claude/commands"/*.md; do
-        [ -f "$source" ] || continue
-        check_claude_target "$source" "$claude_home/commands/$(basename "$source")"
+}
+
+# Prints true only when the profile's settings.json calls the installed script.
+hook_registered() {
+    if grep -Fqs "acos/hooks/$1" "$2/settings.json"; then echo true; else echo false; fi
+}
+
+preview_claude_code() {
+    local claude_home="$1" mode="$2" i
+    local create=0 same=0 stop=0
+
+    echo "Claude Code writes into the profile, not the project: $claude_home"
+    plan_claude_code "$claude_home" "$mode"
+    for ((i = 0; i < ${#PLAN_SOURCES[@]}; i++)); do
+        if ! check_claude_target "${PLAN_SOURCES[$i]}" "${PLAN_TARGETS[$i]}"; then
+            echo "STOP    $TARGET_PROBLEM"
+            stop=$((stop + 1))
+        elif [ -e "${PLAN_TARGETS[$i]}" ]; then
+            same=$((same + 1))
+        else
+            echo "CREATE  ${PLAN_TARGETS[$i]}"
+            create=$((create + 1))
+        fi
     done
-    check_claude_source_path "$PROJECT_DIR/.claude/agents"
-    for source in "$PROJECT_DIR/.claude/agents"/*.md "$PROJECT_DIR/.claude/agents"/*.json; do
-        [ -f "$source" ] || continue
-        check_claude_target "$source" "$claude_home/agents/$(basename "$source")"
-    done
-    check_claude_source_path "$PROJECT_DIR/.claude/hooks"
-    for source in "$PROJECT_DIR/.claude/hooks"/*.sh; do
-        [ -f "$source" ] || continue
-        check_claude_target "$source" "$claude_home/acos/hooks/$(basename "$source")"
-    done
-    if [ -f "$PROJECT_DIR/.claude/hooks.json" ]; then
-        check_claude_target "$PROJECT_DIR/.claude/hooks.json" "$claude_home/acos/hooks.json"
+    if ! check_claude_state "$claude_home"; then
+        echo "STOP    $TARGET_PROBLEM"
+        stop=$((stop + 1))
+    else
+        note_path "$claude_home/acos/state.json"
     fi
-    if [ -f "$PROJECT_DIR/.claude/agent-iam.json" ]; then
-        check_claude_target "$PROJECT_DIR/.claude/agent-iam.json" "$claude_home/acos/agent-iam.json"
-    fi
-    [ ! -L "$claude_home/acos/state.json" ] || error "Refusing a symlinked ACOS state file"
-    if [ -e "$claude_home/acos/state.json" ] && [ ! -f "$claude_home/acos/state.json" ]; then
-        error "Refusing a non-file ACOS state destination. No files were copied."
+    echo "$create files to create, $same already there and identical, $stop that would stop the install."
+    if [ "$stop" -gt 0 ]; then
+        echo "As things stand the real install stops before copying anything. Move the files marked STOP, or set CLAUDE_HOME to an empty folder."
+    else
+        echo "Your own files are never replaced: if one with the same name has different content, the real install stops before copying anything."
     fi
 }
 
 install_claude_code() {
     local mode="${1:-standard}"
     local claude_home="${CLAUDE_HOME:-$HOME/.claude}"
+    local i
 
     log "Installing for Claude Code..."
+    plan_claude_code "$claude_home" "$mode"
     preflight_claude_code "$claude_home"
 
-    mkdir -p "$claude_home/skills" "$claude_home/commands" "$claude_home/agents" "$claude_home/acos"
+    for ((i = 0; i < ${#PLAN_SOURCES[@]}; i++)); do
+        copy_new_file "${PLAN_SOURCES[$i]}" "${PLAN_TARGETS[$i]}"
+        case "${PLAN_TARGETS[$i]}" in "$claude_home/acos/hooks/"*) chmod +x "${PLAN_TARGETS[$i]}" ;; esac
+    done
 
-    # Skills
-    if [ -d "$PROJECT_DIR/.claude/skills" ]; then
-        local skill_count=0
-        for skill_dir in "$PROJECT_DIR/.claude/skills"/*/; do
-            [ -d "$skill_dir" ] || continue
-            local name=$(basename "$skill_dir")
-            [ "$name" = "CLAUDE.md" ] && continue
-            mkdir -p "$claude_home/skills/$name"
-            cp -rn "$skill_dir". "$claude_home/skills/$name/"
-            skill_count=$((skill_count + 1))
-        done
-        success "Installed $skill_count skills"
+    if [ "$SKILL_COUNT" -gt 0 ]; then success "Installed $SKILL_COUNT skills"; fi
+    if [ "$EMPTY_SKILLS" -gt 0 ]; then warn "Left out $EMPTY_SKILLS skills that are still empty files in this repository"; fi
+    if [ "$COMMAND_COUNT" -gt 0 ]; then success "Installed $COMMAND_COUNT slash commands"; fi
+    if [ "$AGENT_COUNT" -gt 0 ]; then success "Installed $AGENT_COUNT agent profiles"; fi
+    if [ "$RULE_COUNT" -gt 0 ]; then success "Copied $RULE_COUNT activation rules (used only by the skill-activation hook)"; fi
+    if [ "$HOOK_COUNT" -gt 0 ]; then
+        success "Copied $HOOK_COUNT hook scripts to $claude_home/acos/hooks"
+        if [ "$(hook_registered "" "$claude_home")" = "false" ]; then
+            warn "The hooks are not running. To use one, register it in $claude_home/settings.json"
+        fi
     fi
 
-    # Skill rules (auto-activation)
-    if [ -f "$PROJECT_DIR/.claude/skill-rules.json" ]; then
-        cp -n "$PROJECT_DIR/.claude/skill-rules.json" "$claude_home/skill-rules.json"
-        success "Installed 22 auto-activation rules"
-    fi
-
-    # Commands (slash commands — Claude Code only)
-    if [ -d "$PROJECT_DIR/.claude/commands" ]; then
-        local cmd_count=0
-        for cmd in "$PROJECT_DIR/.claude/commands"/*.md; do
-            [ -f "$cmd" ] || continue
-            cp -n "$cmd" "$claude_home/commands/"
-            cmd_count=$((cmd_count + 1))
-        done
-        success "Installed $cmd_count slash commands"
-    fi
-
-    # Agents
-    if [ -d "$PROJECT_DIR/.claude/agents" ]; then
-        local agent_count=0
-        for agent in "$PROJECT_DIR/.claude/agents"/*.md "$PROJECT_DIR/.claude/agents"/*.json; do
-            [ -f "$agent" ] || continue
-            cp -n "$agent" "$claude_home/agents/"
-            agent_count=$((agent_count + 1))
-        done
-        success "Installed $agent_count agents"
-    fi
-
-    # v10 Safety Hooks
-    if [ -d "$PROJECT_DIR/.claude/hooks" ]; then
-        mkdir -p "$claude_home/acos/hooks"
-        for hook in "$PROJECT_DIR/.claude/hooks"/*.sh; do
-            [ -f "$hook" ] || continue
-            cp -n "$hook" "$claude_home/acos/hooks/"
-            chmod +x "$claude_home/acos/hooks/$(basename "$hook")"
-        done
-        success "Installed v10 safety hooks (circuit-breaker, audit-trail, self-modify-gate)"
-    fi
-
-    # Hooks config
-    if [ -f "$PROJECT_DIR/.claude/hooks.json" ]; then
-        cp -n "$PROJECT_DIR/.claude/hooks.json" "$claude_home/acos/hooks.json"
-        success "Installed hook lifecycle config"
-    fi
-
-    # Agent IAM
-    if [ -f "$PROJECT_DIR/.claude/agent-iam.json" ]; then
-        cp -n "$PROJECT_DIR/.claude/agent-iam.json" "$claude_home/acos/agent-iam.json"
-        success "Installed Agent IAM (6 profiles)"
-    fi
-
-    # State file
+    # State file. Hook features are true only when settings.json calls the script.
+    mkdir -p "$claude_home/acos"
     local timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
     cat > "$claude_home/acos/state.json" << STATEEOF
 {
   "version": "$VERSION",
   "platform": "claude-code",
   "installedAt": "$timestamp",
+  "lastInstall": {
+    "mode": "$mode",
+    "skills": $SKILL_COUNT,
+    "commands": $COMMAND_COUNT,
+    "agents": $AGENT_COUNT,
+    "hookScripts": $HOOK_COUNT,
+    "activationRules": $RULE_COUNT
+  },
   "features": {
-    "commands": true,
-    "skills": true,
-    "agents": true,
-    "hooks": true,
-    "autoActivation": true,
-    "agentIAM": true,
-    "circuitBreaker": true,
-    "auditTrail": true,
-    "selfModifyGate": true
+    "hooks": $(hook_registered "" "$claude_home"),
+    "autoActivation": $(hook_registered skill-activation-prompt.sh "$claude_home"),
+    "circuitBreaker": $(hook_registered circuit-breaker.sh "$claude_home"),
+    "auditTrail": $(hook_registered audit-trail.sh "$claude_home"),
+    "selfModifyGate": $(hook_registered self-modify-gate.sh "$claude_home")
   }
 }
 STATEEOF
@@ -721,14 +818,10 @@ note_path() {
 preview_platform() {
     local platform="$1"
     local target="$2"
-    local claude_home="${CLAUDE_HOME:-$HOME/.claude}"
+    local mode="$3"
 
     case "$platform" in
-        claude|claude-code)
-            echo "Claude Code writes into the profile, not the project."
-            note_path "$claude_home"
-            echo "Same-named skills, commands, agents, and hooks in that profile would be replaced."
-            ;;
+        claude|claude-code) preview_claude_code "${CLAUDE_HOME:-$HOME/.claude}" "$mode" ;;
         cursor) note_path "$target/.cursorrules" ;;
         windsurf) note_path "$target/.windsurfrules" ;;
         gemini) note_path "$target/GEMINI.md" ;;
@@ -805,14 +898,18 @@ build_mcp_servers() {
         [ -d "$server_dir" ] && [ -f "$server_dir/package.json" ] || continue
         local name=$(basename "$server_dir")
         step "Building $name..."
-        (cd "$server_dir" && npm install --quiet 2>/dev/null && npm run build --quiet 2>/dev/null) || warn "Build failed for $name"
-        success "Built: $name"
+        if (cd "$server_dir" && npm install --quiet 2>/dev/null && npm run build --quiet 2>/dev/null); then
+            success "Built: $name"
+        else
+            warn "Build failed for $name"
+        fi
     done
 }
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 show_summary() {
     local platforms="$1"
+    local mode="$2"
 
     echo ""
     echo -e "${GREEN}${BOLD}═══════════════════════════════════════════════════════════${NC}"
@@ -825,9 +922,15 @@ show_summary() {
 
     if [[ "$platforms" == *"claude"* ]]; then
         echo -e "  ${YELLOW}Claude Code:${NC}"
-        echo "    1. Open your project: claude"
-        echo "    2. Type: /acos"
-        echo "    3. Or just describe what you want"
+        if [ -n "${CLAUDE_HOME:-}" ] && [ "$CLAUDE_HOME" != "$HOME/.claude" ]; then
+            echo "    1. Open your project: CLAUDE_CONFIG_DIR=\"$CLAUDE_HOME\" claude"
+        else
+            echo "    1. Open your project: claude"
+        fi
+        if [ "$mode" != "skills" ] && [ "$mode" != "hooks" ]; then
+            echo "    2. Type: /acos"
+            echo "    3. Or just describe what you want"
+        fi
         echo ""
     fi
 
@@ -910,11 +1013,12 @@ main() {
     if [ "$apply" -ne 1 ]; then
         echo "Dry run. Nothing will be written."
         echo "When the list looks right, run the same command without --dry-run."
+        [ "$platform" != "all" ] || platform=$(detect_platforms)
         IFS=',' read -ra PREVIEW <<< "$platform"
         for p in "${PREVIEW[@]}"; do
             p=$(echo "$p" | xargs)
             [ -z "$p" ] && continue
-            preview_platform "$p" "$target_dir"
+            preview_platform "$p" "$target_dir" "$mode"
         done
         exit 0
     fi
@@ -959,7 +1063,7 @@ main() {
         build_mcp_servers
     fi
 
-    show_summary "$platform"
+    show_summary "$platform" "$mode"
 }
 
 main "$@"

@@ -63,7 +63,7 @@ const tempRoot = mkdtempSync(join(tmpdir(), 'acos-clean-profile-'))
 const claudeHome = join(tempRoot, 'claude-home')
 
 try {
-  execFileSync('bash', [join(ROOT, 'install.sh'), '--platform=claude', '--minimal'], {
+  execFileSync('bash', [join(ROOT, 'install.sh'), '--platform=claude'], {
     cwd: ROOT,
     env: {
       ...process.env,

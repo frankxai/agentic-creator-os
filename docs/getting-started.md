@@ -31,7 +31,7 @@ bash ./agentic-creator-os/install.sh --dry-run --platform=cursor --target=.
 bash ./agentic-creator-os/install.sh --platform=cursor --target=.
 ```
 
-`--dry-run` writes nothing. The second command writes into the project. Use `--platform=antigravity` or `--platform=grok` the same way. `--platform=claude` copies the full catalog into your Claude profile and can replace files with the same name. Prefer Method 1 unless you want that.
+`--dry-run` writes nothing. The second command writes into the project. Use `--platform=antigravity` or `--platform=grok` the same way. `--platform=claude` copies the full catalog into your Claude profile, or a small creator set with `--minimal`. It stops before copying anything if one of your files has the same name and different content.
 
 ### Method 3: Install from inside the clone
 
