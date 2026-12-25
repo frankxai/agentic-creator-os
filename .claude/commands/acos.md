@@ -1,138 +1,57 @@
-# ACOS - Agentic Creator OS v7.0
+---
+description: Start here. With no task, asks what you are making and offers starting points. With a task, picks the skill or command that fits and does the work.
+argument-hint: "[what you want to make]"
+---
 
-The single command you need. ACOS auto-routes everything.
+# /acos
 
-## System Status
+The task: $ARGUMENTS
 
-Run diagnostic and display:
+## If there is no task
 
-1. Count `.claude/trajectories/*.json` (exclude \_active, \_operations, patterns)
-2. Read `.claude/trajectories/patterns.json` for pattern count
-3. Read `.claude-flow/metrics/learning-status.json` for learning state
-4. Count total commands: `.claude/commands/*.md` + `.claude/commands/claude-flow-*/*.md`
+Reply with the question and the four starting points below, then stop and wait. Do not load a skill, scan the folder, run a status check, or mention a brand or project the person has not named.
 
-```
-+================================================================+
-|                    AGENTIC CREATOR OS v7.0                       |
-|         "One Command. Auto-Routes Everything."                   |
-+================================================================+
-|  Skills: 630+ | Agents: 40+ | Commands: 130+ | Hook Events: 7  |
-|  Trajectories: [N] | Avg Success: [N%] | Patterns: [N]         |
-|  Learning: Active | Swarm: Ready | Checkpoints: Enabled        |
-+================================================================+
-```
+> What are you making?
+>
+> 1. **A short video.** Tell me the topic. You get three opening lines, a 45 second script, and a caption.
+> 2. **A song.** Tell me the mood or the story. You get lyrics and a style prompt to paste into Suno.
+> 3. **A week of posts.** Paste one idea, note, or link. You get a post for each day.
+> 4. **A file that knows your voice.** Paste two or three things you wrote. I save how you sound in `CREATOR.md` and read it before later work in this folder.
+>
+> Pick a number, or say it in your own words.
 
-## How It Works
+## If there is a task
 
-You just talk. ACOS handles routing automatically.
+1. If `CREATOR.md` exists in the current folder, read it first and follow it.
+2. Find the closest row in the table. Use the first entry that is installed here. A small install has only some of them.
+3. If nothing in the row is installed, or no row fits, do the work directly. Do not send the person away to install something.
+4. Ask a question only when the answer would change the result.
+5. Save finished work in the current folder and say where it is.
 
-```
-Your request
-    |
-    v
-ACOS Auto-Router (this command)
-    |
-    +-- "build a component"     --> Frontend Designer agent
-    +-- "write a blog post"     --> Content Engine + SEO
-    +-- "deploy to production"  --> DevOps pipeline
-    +-- "create music"          --> Frequency Alchemist
-    +-- "research AI trends"    --> Deep Research swarm
-    +-- "build Arcanea world"   --> /ultraworld swarm
-    +-- "write chapter 5"       --> /ultraworld Story Weaver
-    +-- "review this PR"        --> Code Reviewer agent
-    +-- "optimize performance"  --> Performance analysis swarm
-    +-- "complex multi-file"    --> Auto-spawns swarm (3+ files)
-    +-- anything else           --> Smart routing via hooks
-```
+| The person mentions | Use |
+| --- | --- |
+| voice, brand voice, remember, my projects, tasks | `creator-productivity` skill, `brand-voice` skill |
+| hook, opening line, title | `hook` skill |
+| video script, reel, short, podcast | `video-script` skill, `hook` skill |
+| image, thumbnail, clip, animation, same character twice | `multimodal-studio` skill, `/studio`, `/generate-video` |
+| music, suno, song, track, lyrics | `suno-ai-mastery` skill, `suno-prompt-architect` skill |
+| post, thread, caption, carousel, social | `social-media` skill |
+| content plan, calendar, pillars | `content-strategy` skill |
+| newsletter, email | `newsletter` skill |
+| blog, article, write | `blog-writing` skill, `/article-creator` |
+| seo, search, ranking | `seo-optimization` skill |
+| book, chapter, story | `excellence-book-writing` skill, `/author-team` |
+| game, mechanics, progression | `game-development` skill |
+| research, investigate, analyze | `/deepresearch` |
+| build, component, ui, design | `frontend-design` skill, `/ux-design` |
+| architecture, system | `/starlight-architect` |
+| complex, refactor, overhaul, redesign | `/spec`, `planning-with-files` skill |
+| review this PR, code review | `github-code-review` skill |
+| deploy, production, vercel | `/nextjs-deploy` |
+| Arcanea or FrankX, only when the person names them | `/ultraworld`, `/frankx-ai-build`, `/frankx-ai-deploy` |
 
-No need to remember specific commands. No need to type /claude-flow-\* anything.
-ACOS IS the interface. Everything else is internal infrastructure.
+## Limits
 
-## Auto-Routing Rules
-
-The system detects intent from your words:
-
-| Keywords Detected                      | Route               | Agents     |
-| -------------------------------------- | ------------------- | ---------- |
-| build, component, ui, design           | Frontend Designer   | 1 agent    |
-| blog, article, content, write, seo     | Content Engine      | 1-2 agents |
-| deploy, push, production, vercel       | DevOps Engineer     | 1 agent    |
-| music, suno, song, track               | Music Producer      | 1 agent    |
-| research, investigate, analyze         | Deep Research       | 2-3 agents |
-| architecture, system, oracle           | Technical Architect | 1 agent    |
-| arcanea, gate, realm, guardian, seeker | Ultraworld          | 3-7 agents |
-| book, chapter, story, character        | Ultraworld Story    | 2-4 agents |
-| game, mechanics, progression           | Ultraworld Game     | 2-3 agents |
-| complex, refactor, overhaul, redesign  | Full Swarm          | 5-8 agents |
-
-## What Runs Automatically (You Never Touch These)
-
-7 hook events fire every session:
-
-| Hook               | What It Does                                              |
-| ------------------ | --------------------------------------------------------- |
-| SessionStart       | Trajectory created, learning restored, agents ready       |
-| UserPromptSubmit   | Skills activated, complexity detected, routing hints      |
-| PreToolUse         | Security checks, dangerous command detection              |
-| PostToolUse        | Operations tracked, patterns stored, checkpoints          |
-| PostToolUseFailure | Failures recorded for future avoidance                    |
-| Stop               | Trajectory scored, patterns extracted, session checkpoint |
-| PreCompact         | Context preserved when window compresses                  |
-
-## Self-Learning (Agentic Jujutsu)
-
-Every session makes ACOS smarter:
-
-- Operations recorded as trajectories
-- Success auto-scored on session end
-- Patterns extracted from successful workflows
-- Next session gets trajectory hints
-- Created by ruvnet, customized for ACOS
-
-## Quick Reference
-
-### Primary Commands (Use These)
-
-| Command              | Purpose                               |
-| -------------------- | ------------------------------------- |
-| /acos                | THIS. The auto-router. Start here.    |
-| /ultraworld          | Arcanea creative swarm world-building |
-| /frankx-ai-build     | Full FrankX build session             |
-| /frankx-ai-deploy    | Deploy to frankx.ai                   |
-| /starlight-architect | Strategic meta-orchestration          |
-| /superintelligence   | Maximum reasoning depth               |
-
-### Specialized (Auto-Routed, Rarely Need Directly)
-
-| Command          | Purpose                                   |
-| ---------------- | ----------------------------------------- |
-| /acos-swarm      | Manual swarm init (auto-detected usually) |
-| /acos-flow       | System dashboard + metrics                |
-| /acos-agents     | Agent registry reference                  |
-| /acos-memory     | Memory layer operations                   |
-| /acos-checkpoint | Manual checkpoint management              |
-| /agentic-jujutsu | Learning system status                    |
-
-### Internal Infrastructure (Never Type These)
-
-All 83 /claude-flow-\* commands are absorbed into ACOS.
-They still exist for backwards compatibility but you never need them.
-ACOS invokes them internally when appropriate.
-
-## Architecture
-
-```
-                         /acos
-                           |
-              +------------+------------+
-              |            |            |
-         FrankX AI    Ultraworld    Intelligence
-         (Build)      (Create)      (Think)
-              |            |            |
-         +---+---+   +---+---+   +---+---+
-         |   |   |   |   |   |   |   |   |
-        Blog UI  SEO World Book Game Star Super
-        Eng  Des Int  Arch Weav Des  light intel
-```
-
-Just describe what you want. ACOS handles the rest.
+- Images, clips, and songs need an outside account or connector. If none is connected, say so and hand over the finished prompts. Never invent a file, a link, or a result.
+- Do not make up numbers, quotes, or sources to make a piece stronger.
+- Do not publish, send, or deploy unless the person asks for exactly that.

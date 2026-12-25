@@ -88,6 +88,6 @@ Check for voice documentation in this priority order:
 1. `CREATOR.md` in the current project (hot cache — covers 90% of requests)
 2. `creator-memory/voice.md` in the current project (full documentation)
 3. Project `CLAUDE.md` — look for a "Brand Positioning" or "Voice" section
-4. If none found: ask the user to describe their voice, or run `/creator-sprint`
+4. If none found: ask the user to describe their voice, then offer to save the answer in `CREATOR.md`
 
 See `references/voice-frameworks.md` for the full voice documentation template and attribute definition system.

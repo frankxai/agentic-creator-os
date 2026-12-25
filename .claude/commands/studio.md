@@ -16,7 +16,7 @@ description: End-to-end multimodal production — turn a brief into a coherent s
 ╚══════════════════════════════════════════════════════════════════════╝
 ```
 
-This command activates the `multimodal-studio` skill and the **Multimodal Director** agent. Read the skill before generating; it holds the model matrix, prompt structure, and async lifecycle.
+This command uses the `multimodal-studio` skill, and the **Multimodal Director** agent if it is installed. Read the skill before generating; it holds the model matrix, prompt structure, and async lifecycle.
 
 ## Step 0 — Connector check
 

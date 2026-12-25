@@ -7,7 +7,7 @@ description: Generate short-form / cinematic video from a still or a text prompt
 
 **Turn a still or a prompt into motion. Image→video first (cheaper, keeps your composition); text→video for hero scenes.**
 
-Activates the `multimodal-studio` skill and the **Multimodal Director**. Read the skill's `resources/model-matrix.md` for routing and the async lifecycle.
+Uses the `multimodal-studio` skill, and the **Multimodal Director** agent if it is installed. Read the skill's `resources/model-matrix.md` for routing and the async lifecycle.
 
 ## Step 0 — Connector check
 Confirm higgsfield tools are available. If not:
