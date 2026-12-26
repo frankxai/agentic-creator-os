@@ -114,3 +114,15 @@ test('can-publish says no while the pack still holds the old text, film or link'
   }
   assert.equal(ask(d).status, 0);
 });
+
+test('one answer that cannot be stored does not stop the others or their marks', async () => {
+  const now = Date.now(); const over = { at: iso(now - 5000), expires_at: iso(now + DAY) };
+  const d = makeDesk({ channels: ['instagram'] }); store(d, record(d, over)); await handoff({ root: d.root, client: d.biz.id, edition: d.edition });
+  const no = record(d, { ...over, decision: 'rejected', at: iso(now - 1000) }); const lost = { ...no, client: 'gibt-es-nicht' };
+  for (const list of [[no, lost], [lost, { ...no, at: iso(now - 900) }]]) {
+    const f = join(d.root, 'n.json'); writeJson(f, list); const before = readdirSync(join(d.dir, 'approvals')).length;
+    const r = spawnSync(process.execPath, [desk, 'approve', '--from', f, '--root', d.root], { encoding: 'utf8' });
+    assert.equal(r.status, 2); assert.match(r.stdout, /gibt-es-nicht[^\n]*nicht gespeichert/); assert.equal(readdirSync(join(d.dir, 'approvals')).length, before + 1);
+    assert.ok(existsSync(join(d.dir, 'outbox', d.edition, 'instagram', 'NICHT-VEROEFFENTLICHEN.txt')));
+  }
+});

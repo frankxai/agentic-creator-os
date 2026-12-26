@@ -45,12 +45,13 @@ const COMMANDS = {
     const same = (a, b) => b && a.client === b.client && a.edition === b.edition && a.person === b.person && JSON.stringify(a.changes) === JSON.stringify(b.changes);
     rows.forEach((r, i) => {
       const what = r.decision === 'approved' ? 'Freigabe' : 'Änderungswunsch';
-      say(`${what} ${r.client}/${r.edition} ${r.channel} von ${r.person}: ${{ stored: 'übernommen', known: 'war schon da', refused: `zählt nicht. ${r.reason}` }[r.status]}`);
+      say(`${what} ${r.client}/${r.edition} ${r.channel} von ${r.person}: ${{ stored: 'übernommen', known: 'war schon da', refused: `zählt nicht. ${r.reason}`, failed: `nicht gespeichert. ${r.reason}` }[r.status]}`);
       // The wishes stand once, below the last channel they belong to.
       if (r.decision === 'rejected' && !same(r, rows[i + 1])) for (const c of r.changes ?? []) say(`  ${c.at_s === null || c.at_s === undefined ? 'Allgemein' : `Sekunde ${c.at_s}`}: ${c.text}`);
     });
     const { flagChannel } = await import('./lib/handoff.mjs');
-    for (const r of rows) if (r.status !== 'refused') await flagChannel({ root: o.root, client: r.client, channel: r.channel });
+    for (const r of rows) if (r.status === 'stored' || r.status === 'known') await flagChannel({ root: o.root, client: r.client, channel: r.channel });
+    if (rows.some((r) => r.status === 'failed')) return 2;
     return rows.some((r) => r.status === 'refused') ? 1 : 0;
   },
   async 'can-publish'(o, [arg]) {

@@ -229,11 +229,16 @@ function faultOf(r, { client, post, film, rejections, now }) {
 /** A saved file is JSON. A pasted message carries the same JSON as a code in [[ ]]. */
 async function readAnswer(file) {
   const raw = await readFile(file, 'utf8').catch((e) => { throw new DeskError(`Datei nicht lesbar: ${file} (${e.code})`); });
-  const code = /\[\[([\w\s>-]+)\]\]/.exec(raw);
-  try {
-    const v = JSON.parse(code ? Buffer.from(code[1].replace(/[\s>]/g, ''), 'base64url').toString('utf8') : raw.replace(/^\uFEFF/, ''));
-    return Array.isArray(v) ? v : [v];
-  } catch { throw new DeskError(`Keine lesbare Antwort in ${file}`); }
+  const parse = (t) => { try { return JSON.parse(t); } catch { return undefined; } };
+  let v = parse(raw.replace(/^\uFEFF/, ''));
+  // The owner's own words may hold [[ ]] too, so every code is tried, the last one first.
+  if (v === undefined) for (const [, code] of [...raw.matchAll(/\[\[([\w\s>-]+)\]\]/g)].reverse()) {
+    v = parse(Buffer.from(code.replace(/[\s>]/g, ''), 'base64url').toString('utf8'));
+    if (v && typeof v === 'object') break;
+    v = undefined;
+  }
+  if (v === undefined) throw new DeskError(`Keine lesbare Antwort in ${file}`);
+  return Array.isArray(v) ? v : [v];
 }
 
 /** Stores the answers of one or more files. A yes that does not count today is not stored. A no always is. */
@@ -247,19 +252,24 @@ export async function importApproval({ root, file, now = Date.now() }) {
   }
   const out = [];
   for (const r of list) {
-    const client = await loadClient(root, r.client);
     const base = { client: r.client, edition: r.edition, channel: r.channel, decision: r.decision, person: r.person, changes: r.changes };
-    const { received_at: _ignored, ...clean } = r;
-    if (r.decision === 'approved') {
-      const reason = await wouldCount(root, client, clean, now);
-      if (reason) { out.push({ ...base, status: 'refused', reason }); continue; }
-    }
-    const stored = { ...clean, received_at: new Date(now).toISOString() };
-    // The name comes from the content: same answer, same file; two answers, two files.
-    const path = join(client.dir, 'approvals', `${r.at.slice(0, 10)}-${r.channel}-${r.decision}-${sha256(JSON.stringify(clean)).slice(0, 20)}.json`);
-    out.push({ ...base, status: await createOnce(path, JSON.stringify(stored, null, 2) + '\n') ? 'stored' : 'known', path });
+    // One answer that fails must not stop the next one, which may be a no.
+    try { out.push({ ...base, ...(await storeAnswer(root, r, now)) }); } catch (e) { out.push({ ...base, status: 'failed', reason: e.message }); }
   }
   return out;
+}
+
+async function storeAnswer(root, r, now) {
+  const client = await loadClient(root, r.client);
+  const { received_at: _ignored, ...clean } = r;
+  if (r.decision === 'approved') {
+    const reason = await wouldCount(root, client, clean, now);
+    if (reason) return { status: 'refused', reason };
+  }
+  const stored = { ...clean, received_at: new Date(now).toISOString() };
+  // The name comes from the content: same answer, same file; two answers, two files.
+  const path = join(client.dir, 'approvals', `${r.at.slice(0, 10)}-${r.channel}-${r.decision}-${sha256(JSON.stringify(clean)).slice(0, 20)}.json`);
+  return { status: await createOnce(path, JSON.stringify(stored, null, 2) + '\n') ? 'stored' : 'known', path };
 }
 
 async function wouldCount(root, client, r, now) {

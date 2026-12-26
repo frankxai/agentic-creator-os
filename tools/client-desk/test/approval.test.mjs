@@ -117,6 +117,13 @@ test('change requests for two editions are each printed under their own edition'
   assert.match(out, /woche-01 facebook[^\n]*\n[^\n]*Musik leiser\n[^\n]*woche-02 instagram[^\n]*\n[^\n]*Logo weg/); assert.equal(out.match(/Musik leiser/g).length, 1);
 });
 
+test('double brackets in a wish do not hide the answer, in a saved file or a message', async () => {
+  const d = makeDesk(); const f = join(d.root, 'a.txt'); const no = record(d, { decision: 'rejected', at: iso(NOW - 5), changes: [{ at_s: null, text: 'Bitte [[NAME]] ersetzen' }] });
+  writeJson(f, no); assert.equal((await importApproval({ root: d.root, file: f, now: NOW }))[0].status, 'stored');
+  writeFileSync(f, `- Ganzer Film: Bitte [[NAME]] ersetzen\n\n[[${Buffer.from(JSON.stringify([no])).toString('base64url')}]]\n\nGruß [[Firma]]`);
+  assert.equal((await importApproval({ root: d.root, file: f, now: NOW }))[0].status, 'known');
+});
+
 test('several answer files at once: none is skipped', async () => {
   const d = makeDesk(); const now = Date.now(); const yes = join(d.root, 'freigabe.json'); const no = join(d.root, 'aenderung.json');
   writeJson(yes, record(d, { at: iso(now - 2000), expires_at: iso(now + DAY) })); writeJson(no, record(d, { decision: 'rejected', at: iso(now - 1000) }));
