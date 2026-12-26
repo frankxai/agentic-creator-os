@@ -203,9 +203,14 @@ check_claude_target() {
 
 # The state file is rewritten on every install, so only its type is checked.
 check_claude_state() {
-    local state="$1/acos/state.json"
+    local state="$1/acos/state.json" dir="$1/acos"
     TARGET_PROBLEM=""
-    if [ -L "$state" ]; then
+    # Modes that copy no hooks still write here, so nothing else checks the folder.
+    if [ -L "$dir" ]; then
+        TARGET_PROBLEM="Refusing a symlinked Claude destination: $dir"; return 1
+    elif [ -e "$dir" ] && [ ! -d "$dir" ]; then
+        TARGET_PROBLEM="Refusing a non-directory Claude destination ancestor: $dir"; return 1
+    elif [ -L "$state" ]; then
         TARGET_PROBLEM="Refusing a symlinked ACOS state file: $state"; return 1
     elif [ -e "$state" ] && [ ! -f "$state" ]; then
         TARGET_PROBLEM="Refusing a non-file ACOS state destination: $state"; return 1
@@ -351,9 +356,11 @@ copy_new_file() {
     fi
 }
 
-# Prints true only when the profile's settings.json calls the installed script.
+# Prints true only when the profile's settings.json calls the installed script
+# and does not switch all hooks off.
 hook_registered() {
-    if grep -Fqs "acos/hooks/$1" "$2/settings.json"; then echo true; else echo false; fi
+    if cat "$2/settings.json" 2>/dev/null | tr -d '[:space:]' | grep -Fq '"disableAllHooks":true'; then echo false
+    elif grep -Fqs "acos/hooks/$1" "$2/settings.json"; then echo true; else echo false; fi
 }
 
 preview_claude_code() {

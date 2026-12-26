@@ -153,6 +153,32 @@ test('--skills-only and --hooks-only do what the help says', () => withHome((hom
     assert.deepEqual(readdirSync(home).sort(), ['acos', 'skills']);
 }));
 
+test('a file where the acos folder belongs stops every mode before anything is copied', () => withHome((home) => {
+    mkdirSync(home, { recursive: true });
+    writeFileSync(join(home, 'acos'), 'mine\n');
+    for (const mode of ['--minimal', '--skills-only', '--hooks-only']) {
+        const { status, out } = install(home, mode);
+        assert.equal(status, 1, mode);
+        assert.match(out, /No files were copied/);
+        assert.deepEqual(filesIn(home), [join(home, 'acos')]);
+        assert.match(install(home, '--dry-run', mode).out, /STOP/);
+    }
+}));
+
+test('hooks count as off while disableAllHooks is on', () => withHome((home) => {
+    mkdirSync(home, { recursive: true });
+    const settings = (off) => writeFileSync(join(home, 'settings.json'), JSON.stringify({
+        disableAllHooks: off, hooks: { PostToolUse: [{ hooks: [{ command: join(home, 'acos/hooks/audit-trail.sh') }] }] },
+    }, null, 2));
+    settings(true);
+    assert.match(install(home, '--hooks-only').out, /hooks are not running/);
+    assert.equal(readState(home).features.hooks, false);
+    assert.equal(readState(home).features.auditTrail, false);
+    settings(false);
+    install(home, '--hooks-only');
+    assert.equal(readState(home).features.auditTrail, true);
+}));
+
 test('/acos with no task asks a question and assumes no brand', () => {
     const text = readFileSync(join(ROOT, '.claude/commands/acos.md'), 'utf8');
     const noTask = text.split('## If there is no task')[1].split('## If there is a task')[0];
