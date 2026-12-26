@@ -1,19 +1,44 @@
 // Packs what the owner said yes to. Copies files, writes text, publishes nothing.
 import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import { extname, join, resolve } from 'node:path';
-import { DeskError, canPublish, isId, loadClient, loadEdition, sha256, sha256File, writeAtomic } from './core.mjs';
+import { basename, extname, join, resolve } from 'node:path';
+import { DeskError, canPublish, isId, loadClient, loadEdition, readJson, sha256, sha256File, writeAtomic } from './core.mjs';
 
 const STOP = 'NICHT-VEROEFFENTLICHEN.txt';
 const exists = (p) => stat(p).then(() => true, () => false);
 const day = (iso) => new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(new Date(iso));
+
+/** A yes is about the files in edits. The person who schedules holds the pack, so the pack must be the same. */
+async function staleReasons(v, dir) {
+  try {
+    const meta = await readJson(join(dir, 'beitrag.json'));
+    const text = (n) => readFile(join(dir, n), 'utf8').catch(() => null);
+    if (meta.film === basename(meta.film) && meta.review_sha256 === v.approval.review_sha256
+      && (await sha256File(join(dir, meta.film))) === v.approval.artifact_sha256
+      && sha256(await readFile(join(dir, 'text.txt'))) === v.approval.caption_sha256
+      && (await text('bildbeschreibung.txt')) === v.post.alt && (await text('link.txt')) === v.post.link) return [];
+  } catch { /* an incomplete pack is not the approved one */ }
+  return [{ code: 'pack_stale', text: 'Der gepackte Ordner enthält nicht die freigegebene Fassung. Bitte handoff neu ausführen.' }];
+}
+
+/** The question before scheduling: is there a yes, and does an existing pack hold exactly that? */
+export async function canSchedule(o) {
+  const v = await canPublish(o);
+  if (!v.ok) return v;
+  const dir = join(v.client.dir, 'outbox', o.edition, o.channel);
+  if (!(await exists(dir))) return v;
+  const reasons = await staleReasons(v, dir);
+  if (!reasons.length && (await exists(join(dir, STOP)))) reasons.push({ code: 'pack_marked', text: `Der gepackte Ordner trägt den Hinweis ${STOP}. Bitte handoff neu ausführen.` });
+  return { ...v, ok: !reasons.length, reasons };
+}
 
 /** Marks an earlier handoff that no longer has a yes. */
 export async function flagOutbox({ root, client, edition, channel, reasons }) {
   if (![client, edition, channel].every(isId)) return false;
   const dir = join(resolve(root), client, 'outbox', edition, channel);
   if (!(await exists(dir))) return false;
-  const why = reasons ?? (await canPublish({ root, client, edition, channel })).reasons;
+  let why = reasons;
+  if (!why) { const v = await canPublish({ root, client, edition, channel }); why = v.ok ? await staleReasons(v, dir) : v.reasons; }
   if (!why.length) return false;
   await writeAtomic(join(dir, STOP), `Diesen Beitrag nicht veröffentlichen.\n\n${why.map((r) => `- ${r.text}`).join('\n')}\n`);
   return true;
@@ -62,7 +87,7 @@ async function pack({ root, client: clientId, edition: editionId, channels, now 
       await writeFile(join(tmp, 'checkliste.md'), checklist({ v, film, channel, clientId, editionId }));
       await writeFile(join(tmp, 'beitrag.json'), JSON.stringify({
         client: clientId, edition: editionId, channel, title: v.edition.title, film, artifact_sha256: v.approval.artifact_sha256,
-        caption_sha256: v.approval.caption_sha256, link: v.post.link, approved_by: v.approval.person, approved_at: v.approval.at, valid_until: until(v).toISOString(),
+        caption_sha256: v.approval.caption_sha256, review_sha256: v.approval.review_sha256, link: v.post.link, approved_by: v.approval.person, approved_at: v.approval.at, valid_until: until(v).toISOString(),
       }, null, 2) + '\n');
       // Hash what was really copied, then ask again: the world may have moved on meanwhile.
       const again = await ask();

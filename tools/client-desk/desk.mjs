@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { DeskError, canPublish, importApproval } from './lib/core.mjs';
+import { DeskError, importApproval } from './lib/core.mjs';
 
 const HELP = `Kundentisch: Freigabe, Übergabe und Wochenbericht. Veröffentlicht nie etwas.
 
@@ -42,20 +42,21 @@ const COMMANDS = {
     const files = [...(o.from ?? []), ...more];
     if (!files.length) throw new DeskError('Bitte --from <datei> angeben');
     const rows = await importApproval({ root: o.root, file: files });
-    for (const r of rows) {
+    const same = (a, b) => b && a.client === b.client && a.edition === b.edition && a.person === b.person && JSON.stringify(a.changes) === JSON.stringify(b.changes);
+    rows.forEach((r, i) => {
       const what = r.decision === 'approved' ? 'Freigabe' : 'Änderungswunsch';
       say(`${what} ${r.client}/${r.edition} ${r.channel} von ${r.person}: ${{ stored: 'übernommen', known: 'war schon da', refused: `zählt nicht. ${r.reason}` }[r.status]}`);
-    }
-    for (const c of rows.find((r) => r.decision === 'rejected')?.changes ?? []) say(`  ${c.at_s === null || c.at_s === undefined ? 'Allgemein' : `Sekunde ${c.at_s}`}: ${c.text}`);
-    if (rows.some((r) => r.decision === 'rejected')) {
-      const { flagChannel } = await import('./lib/handoff.mjs');
-      for (const r of rows) if (r.decision === 'rejected') await flagChannel({ root: o.root, client: r.client, channel: r.channel });
-    }
+      // The wishes stand once, below the last channel they belong to.
+      if (r.decision === 'rejected' && !same(r, rows[i + 1])) for (const c of r.changes ?? []) say(`  ${c.at_s === null || c.at_s === undefined ? 'Allgemein' : `Sekunde ${c.at_s}`}: ${c.text}`);
+    });
+    const { flagChannel } = await import('./lib/handoff.mjs');
+    for (const r of rows) if (r.status !== 'refused') await flagChannel({ root: o.root, client: r.client, channel: r.channel });
     return rows.some((r) => r.status === 'refused') ? 1 : 0;
   },
   async 'can-publish'(o, [arg]) {
     if (o.channel?.length !== 1) throw new DeskError('Bitte genau einen --channel angeben');
-    const v = await canPublish({ root: o.root, ...target(arg), channel: o.channel[0] });
+    const { canSchedule } = await import('./lib/handoff.mjs');
+    const v = await canSchedule({ root: o.root, ...target(arg), channel: o.channel[0] });
     if (o.json) say(JSON.stringify({ ok: v.ok, reasons: v.reasons, person: v.approval?.person ?? null, expires_at: v.approval?.expires_at ?? null }));
     else say(v.ok ? `Ja. Freigegeben von ${v.approval.person} am ${v.approval.at}.` : `Nein.\n${v.reasons.map((r) => `- ${r.text}`).join('\n')}`);
     return v.ok ? 0 : 1;

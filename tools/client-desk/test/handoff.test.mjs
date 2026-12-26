@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { shell } from '../lib/page.mjs';
 import { fileURLToPath } from 'node:url';
 import { handoff } from '../lib/handoff.mjs';
@@ -96,4 +96,21 @@ test('a checkout with Windows line endings still gives a page the browser accept
     const seen = createHash('sha256').update(text.replace(/\r\n?/g, '\n')).digest('base64');
     assert.ok(html.includes(`'sha256-${seen}'`), tag);
   }
+});
+
+test('can-publish says no while the pack still holds the old text, film or link', async () => {
+  const now = Date.now(); const over = { at: iso(now - 5000), expires_at: iso(now + DAY) };
+  const ask = (d) => spawnSync(process.execPath, [desk, 'can-publish', `${d.biz.id}/${d.edition}`, '--channel', 'instagram', '--root', d.root], { encoding: 'utf8' });
+  const pack = (d) => handoff({ root: d.root, client: d.biz.id, edition: d.edition });
+  const d = makeDesk({ channels: ['instagram'] }); store(d, record(d, over)); assert.equal(ask(d).status, 0, 'no pack yet'); await pack(d); assert.equal(ask(d).status, 0);
+  const e = readJson(d.editPath); e.posts[0].text = 'Neuer Text'; writeJson(d.editPath, e);
+  const f = join(d.root, 'neu.json'); writeJson(f, record(d, { ...over, at: iso(now - 1000), caption_sha256: sha('Neuer Text') }));
+  execFileSync(process.execPath, [desk, 'approve', '--from', f, '--root', d.root]);
+  const old = ask(d); assert.equal(old.status, 1); assert.match(old.stdout, /handoff/);
+  assert.ok(existsSync(join(d.dir, 'outbox', d.edition, 'instagram', 'NICHT-VEROEFFENTLICHEN.txt')), 'the new yes marks the old pack');
+  await pack(d); assert.equal(ask(d).status, 0);
+  for (const name of ['text.txt', 'link.txt', 'bildbeschreibung.txt', `${d.biz.id}-${d.edition}-instagram.mp4`]) {
+    const p = join(d.dir, 'outbox', d.edition, 'instagram', name); const was = readFileSync(p); writeFileSync(p, 'x'); assert.equal(ask(d).status, 1, name); writeFileSync(p, was);
+  }
+  assert.equal(ask(d).status, 0);
 });

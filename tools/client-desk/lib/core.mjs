@@ -118,11 +118,14 @@ export async function loadEdition(client, id) {
       // Binds the yes to everything else the owner sees beside film and text.
       // The shot list is in, so a shot without consent cannot leave the list and keep the yes.
       review_sha256: sha256(JSON.stringify([client.id, id, channel.id, client.brief.name, channel.name ?? channel.id, title, edit.cta?.text ?? null, url, p.alt,
-        claims.map((c) => [c.text, c.source]), shots.map((s) => [s.sha256, s.in_s ?? null, s.out_s ?? null, s.hold_s ?? null, s.illustration ?? null])])),
+        claims.map((c) => [c.text, c.source]), shots.map((s) => [s.sha256, s.in_s ?? null, s.out_s ?? null, s.hold_s ?? null, labelOf(s)])])),
     };
   });
   return { id, dir, edit, title, filmPath, filmSize: stat.size, claims, shots, illustrations, posts, cta: edit.cta ?? null };
 }
+
+/** The words the owner reads for a shot that was not really filmed, or null. */
+const labelOf = (s) => (s.illustration ? (typeof s.illustration === 'string' ? s.illustration : s.caption || 'Darstellung') : null);
 
 function readShots(shots) {
   if (!Array.isArray(shots) || !shots.length) throw new DeskError('edit.json: "shots" fehlt, die Einwilligung ist nicht prüfbar');
@@ -131,7 +134,7 @@ function readShots(shots) {
   for (const s of shots) {
     if (typeof s?.sha256 === 'string') s.sha256 = s.sha256.toLowerCase();
     if (!HASH.test(s?.sha256 ?? '')) throw new DeskError('edit.json: eine Aufnahme hat keine gültige Prüfsumme');
-    if (s.illustration) illustrations.push({ label: typeof s.illustration === 'string' ? s.illustration : s.caption || 'Darstellung', at_s: Math.round(at * 10) / 10 });
+    if (s.illustration) illustrations.push({ label: labelOf(s), at_s: Math.round(at * 10) / 10 });
     const len = s.hold_s ?? s.out_s - s.in_s;
     if (!(len > 0)) throw new DeskError('edit.json: eine Aufnahme hat keine Dauer');
     at += len;

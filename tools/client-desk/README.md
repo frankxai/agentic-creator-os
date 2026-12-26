@@ -43,6 +43,8 @@ All of these must hold, checked again on every call:
 - No later request for a change exists for this film or this edition on this channel, from anyone. Later by phone clock or by arrival is enough. Between two people, times closer than five minutes count as later.
 - Every shot has consent for this channel now. People, plates or addresses that are visible or unknown need `checked_by`.
 
+If `handoff` has already packed this post, the `can-publish` command also compares the pack with the approval. An older pack means no until `handoff` runs again.
+
 A file or answer that cannot be read for certain means no.
 
 A typed name records a decision. It does not prove who typed it, and someone who can write to the client folder can write a record. If you need proof of identity, use a signature service.
@@ -59,7 +61,7 @@ A typed name records a decision. It does not prove who typed it, and someone who
 | `approval.v1` | `opened_sha256` | on a change request, the hash of another copy the owner had open |
 | `approval.v1` | `received_at` | set by the desk on arrival |
 
-`review_sha256` is the SHA-256 of this JSON array without spaces: client, edition, channel, business name, channel name, title, link label or null, link with campaign tags or null, image description, `[[fact, source], ...]`, `[[shot sha256, in_s, out_s, hold_s, illustration], ...]` with null for what is not set.
+`review_sha256` is the SHA-256 of this JSON array without spaces: client, edition, channel, business name, channel name, title, link label or null, link with campaign tags or null, image description, `[[fact, source], ...]`, `[[shot sha256, in_s, out_s, hold_s, illustration label], ...]` with null for what is not set.
 
 ## Limits
 

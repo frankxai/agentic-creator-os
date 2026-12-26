@@ -103,6 +103,20 @@ test('a phone clock a little ahead does not hide a later no that arrived first',
   assert.equal((await ask(d, { now: NOW + 3 * min })).ok, false);
 });
 
+test('an illustration named by its caption is bound to the yes', async () => {
+  const d = makeDesk(); change(d.editPath, (e) => { e.shots[1].illustration = true; e.shots[1].caption = 'Schema der Anlage'; });
+  store(d, record(d)); assert.equal((await ask(d)).ok, true);
+  change(d.editPath, (e) => { e.shots[1].caption = 'Foto vom Kunden'; }); assert.equal((await ask(d)).ok, false);
+});
+
+test('change requests for two editions are each printed under their own edition', async () => {
+  const root = tmp(); const [a, b] = ['woche-01', 'woche-02'].map((edition) => makeDesk({ root, edition })); const f = join(root, 'n.json');
+  const no = (d, channel, text) => record(d, { channel, decision: 'rejected', at: iso(Date.now() - 1000), changes: [{ at_s: 2, text }] });
+  writeJson(f, [no(a, 'instagram', 'Musik leiser'), no(a, 'facebook', 'Musik leiser'), no(b, 'instagram', 'Logo weg')]);
+  const out = await new Promise((res) => { const c = spawn(process.execPath, [desk, 'approve', '--from', f, '--root', root]); let o = ''; c.stdout.on('data', (x) => (o += x)); c.on('close', () => res(o)); });
+  assert.match(out, /woche-01 facebook[^\n]*\n[^\n]*Musik leiser\n[^\n]*woche-02 instagram[^\n]*\n[^\n]*Logo weg/); assert.equal(out.match(/Musik leiser/g).length, 1);
+});
+
 test('several answer files at once: none is skipped', async () => {
   const d = makeDesk(); const now = Date.now(); const yes = join(d.root, 'freigabe.json'); const no = join(d.root, 'aenderung.json');
   writeJson(yes, record(d, { at: iso(now - 2000), expires_at: iso(now + DAY) })); writeJson(no, record(d, { decision: 'rejected', at: iso(now - 1000) }));
