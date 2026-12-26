@@ -1,0 +1,26 @@
+{
+  "schema": "footage.v1",
+  "sha256": "0a0347ee86caffe771263490777a9c116ab383820ed2442d2d6fabc454bf98cd",
+  "media": "video",
+  "width": 1080,
+  "height": 1920,
+  "duration_s": 9,
+  "captured_on": "2027-01-04",
+  "work_type": "dachmontage",
+  "stage": "after",
+  "description": "Acht Module liegen auf dem Dach.",
+  "shows": [],
+  "vertical_ok": true,
+  "people": "no",
+  "plates": "no",
+  "address": "no",
+  "described_by": null,
+  "consent": {
+    "status": "granted",
+    "evidence": "Erfundenes Beispiel",
+    "channels": [
+      "instagram",
+      "facebook"
+    ]
+  }
+}

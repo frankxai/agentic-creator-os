@@ -137,7 +137,7 @@ function readShots(shots) {
 }
 
 /** footage.v1 rule. Returns the reasons why footage may not be used on this channel. */
-async function consentProblems(client, edition, channel) {
+export async function consentProblems(client, edition, channel) {
   const footage = await readRecords(join(client.dir, 'footage'));
   const out = new Set();
   for (const shot of edition.shots) {

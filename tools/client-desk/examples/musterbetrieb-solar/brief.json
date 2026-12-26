@@ -1,0 +1,10 @@
+{
+  "schema": "brief.v1",
+  "id": "musterbetrieb-solar",
+  "name": "Musterbetrieb Solar",
+  "trade": "Photovoltaik",
+  "colour": "#0b6e4f",
+  "language": "de",
+  "contact": "Ihr Redaktionsteam",
+  "approval_days": 14
+}

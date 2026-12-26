@@ -1,0 +1,26 @@
+{
+  "schema": "footage.v1",
+  "sha256": "8ef52f5e26a9cbe60dbf5b50eba3b1819e770e61e15cf27e598c9e82c69b0820",
+  "media": "video",
+  "width": 1080,
+  "height": 1920,
+  "duration_s": 9,
+  "captured_on": "2027-01-04",
+  "work_type": "dachmontage",
+  "stage": "before",
+  "description": "Ein Gerüst steht am Haus.",
+  "shows": [],
+  "vertical_ok": true,
+  "people": "no",
+  "plates": "no",
+  "address": "no",
+  "described_by": null,
+  "consent": {
+    "status": "granted",
+    "evidence": "Erfundenes Beispiel",
+    "channels": [
+      "instagram",
+      "facebook"
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+// Packs what the owner said yes to. Copies files, writes text, publishes nothing.
+import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { extname, join } from 'node:path';
+import { DeskError, canPublish, isId, loadClient, loadEdition, sha256, sha256File, writeAtomic } from './core.mjs';
+
+const STOP = 'NICHT-VEROEFFENTLICHEN.txt';
+const exists = (p) => stat(p).then(() => true, () => false);
+const day = (iso) => new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(new Date(iso));
+
+/** Marks an earlier handoff that no longer has a yes. */
+export async function flagOutbox({ root, client, edition, channel, reasons }) {
+  if (![client, edition, channel].every(isId)) return false;
+  const c = await loadClient(root, client);
+  const dir = join(c.dir, 'outbox', edition, channel);
+  if (!(await exists(dir))) return false;
+  const why = reasons ?? (await canPublish({ root, client, edition, channel })).reasons;
+  if (!why.length) return false;
+  await writeAtomic(join(dir, STOP), `Diesen Beitrag nicht veröffentlichen.\n\n${why.map((r) => `- ${r.text}`).join('\n')}\n`);
+  return true;
+}
+
+export async function handoff({ root, client: clientId, edition: editionId, channels, now = () => Date.now() }) {
+  const client = await loadClient(root, clientId);
+  const edition = await loadEdition(client, editionId);
+  const wanted = channels?.length ? [...new Set(channels)] : edition.posts.map((p) => p.channel);
+  const out = [];
+  for (const channel of wanted) {
+    const ask = () => canPublish({ root, client: clientId, edition: editionId, channel, now: now() });
+    const v = await ask();
+    const deny = async (reasons) => { await flagOutbox({ root, client: clientId, edition: editionId, channel, reasons }); out.push({ channel, ok: false, reasons }); };
+    if (!v.ok) { await deny(v.reasons); continue; }
+    const base = join(client.dir, 'outbox', editionId);
+    const dir = join(base, channel);
+    const tmp = join(base, `.${channel}.${randomBytes(4).toString('hex')}.tmp`);
+    try {
+      await mkdir(tmp, { recursive: true });
+      const film = `${clientId}-${editionId}-${channel}${extname(v.edition.edit.film).toLowerCase()}`;
+      await copyFile(v.edition.filmPath, join(tmp, film));
+      await writeFile(join(tmp, 'text.txt'), v.post.text);
+      await writeFile(join(tmp, 'bildbeschreibung.txt'), v.post.alt);
+      if (v.post.link) await writeFile(join(tmp, 'link.txt'), v.post.link);
+      await writeFile(join(tmp, 'checkliste.md'), checklist({ v, film, channel, clientId, editionId }));
+      await writeFile(join(tmp, 'beitrag.json'), JSON.stringify({
+        client: clientId, edition: editionId, channel, title: v.edition.title, film, artifact_sha256: v.approval.artifact_sha256,
+        caption_sha256: v.approval.caption_sha256, link: v.post.link, approved_by: v.approval.person, approved_at: v.approval.at, valid_until: until(v).toISOString(),
+      }, null, 2) + '\n');
+      // Hash what was really copied, then ask again: the world may have moved on meanwhile.
+      const same = (await sha256File(join(tmp, film))) === v.approval.artifact_sha256 && sha256(await readFile(join(tmp, 'text.txt'))) === v.approval.caption_sha256;
+      const again = await ask();
+      if (!same || !again.ok || again.post.review_sha256 !== v.post.review_sha256) { await deny(again.ok ? [{ code: 'changed', text: 'Film oder Text haben sich während der Übergabe geändert.' }] : again.reasons); continue; }
+      if (await exists(dir)) await rm(dir, { recursive: true });
+      await rename(tmp, dir);
+      out.push({ channel, ok: true, path: dir, files: await readdir(dir) });
+    } catch (e) {
+      if (e instanceof DeskError) throw e;
+      throw new DeskError(`Übergabe für ${channel} abgebrochen: ${e.message}`);
+    } finally { await rm(tmp, { recursive: true, force: true }); }
+  }
+  return out;
+}
+
+const until = (v) => new Date(Math.min(Date.parse(v.approval.expires_at), Date.parse(v.approval.at) + v.client.days * 86_400_000));
+
+const checklist = ({ v, film, channel, clientId, editionId }) => `# ${v.edition.title}: ${v.post.channelName}
+
+Freigegeben von ${v.approval.person} am ${day(v.approval.at)}. Gültig bis ${day(until(v))}.
+
+- [ ] Direkt vor dem Einplanen noch einmal fragen: \`desk.mjs can-publish ${clientId}/${editionId} --channel ${channel}\`. Nur bei "Ja" weitermachen.
+- [ ] Angemeldet beim richtigen Konto: ${v.client.brief.name}, ${v.post.channelName}
+- [ ] Film \`${film}\` hochladen, nicht schneiden und nicht umbenennen lassen
+- [ ] Text aus \`text.txt\` unverändert einfügen
+- [ ] Bildbeschreibung aus \`bildbeschreibung.txt\` eintragen
+${v.post.link ? '- [ ] Link aus `link.txt` setzen, mit allen Zeichen nach dem Fragezeichen\n' : ''}${v.edition.illustrations.length ? `- [ ] Kennzeichnung prüfen. Nicht echt gefilmt: ${v.edition.illustrations.map((i) => i.label).join(', ')}\n` : ''}- [ ] Vorschau ansehen, dann einplanen
+- [ ] Zeitpunkt des Beitrags liegt vor dem Ende der Freigabe
+- [ ] Adresse des Beitrags notieren, damit die Zahlen später dazu passen
+`;
