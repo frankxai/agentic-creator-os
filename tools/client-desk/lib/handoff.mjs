@@ -19,6 +19,12 @@ export async function flagOutbox({ root, client, edition, channel, reasons }) {
   return true;
 }
 
+/** A no can reach other editions with the same film, so every pack of the channel is asked again. */
+export async function flagChannel({ root, client, channel }) {
+  if (![client, channel].every(isId)) return;
+  for (const edition of await readdir(join(resolve(root), client, 'outbox')).catch(() => [])) await flagOutbox({ root, client, edition, channel });
+}
+
 export async function handoff(o) {
   let rows = [];
   try { rows = await pack(o); return rows; } finally {
@@ -59,8 +65,8 @@ async function pack({ root, client: clientId, edition: editionId, channels, now 
         caption_sha256: v.approval.caption_sha256, link: v.post.link, approved_by: v.approval.person, approved_at: v.approval.at, valid_until: until(v).toISOString(),
       }, null, 2) + '\n');
       // Hash what was really copied, then ask again: the world may have moved on meanwhile.
-      const same = (await sha256File(join(tmp, film))) === v.approval.artifact_sha256 && sha256(await readFile(join(tmp, 'text.txt'))) === v.approval.caption_sha256;
       const again = await ask();
+      const same = again.ok && (await sha256File(join(tmp, film))) === again.approval.artifact_sha256 && sha256(await readFile(join(tmp, 'text.txt'))) === again.approval.caption_sha256;
       if (!same || !again.ok || again.post.review_sha256 !== v.post.review_sha256) { await deny(again.ok ? [{ code: 'changed', text: 'Film oder Text haben sich während der Übergabe geändert.' }] : again.reasons); continue; }
       if (await exists(dir)) await rm(dir, { recursive: true });
       await rename(tmp, dir);

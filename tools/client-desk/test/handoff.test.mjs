@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { shell } from '../lib/page.mjs';
 import { fileURLToPath } from 'node:url';
 import { handoff } from '../lib/handoff.mjs';
-import { NOW, iso, makeDesk, readJson, record, sha, store, taggedLink, tmp, writeJson } from './fixtures.mjs';
+import { DAY, NOW, iso, makeDesk, readJson, record, sha, store, taggedLink, tmp, writeJson } from './fixtures.mjs';
 
 const desk = fileURLToPath(new URL('../desk.mjs', import.meta.url));
 const run = (d, channels) => handoff({ root: d.root, client: d.biz.id, edition: d.edition, channels, now: () => NOW });
@@ -64,4 +66,34 @@ test('an old pack is marked when its post is gone or the edition is broken', asy
   assert.deepEqual((await run(d)).map((x) => x.ok), [true]); assert.deepEqual([stop('instagram'), stop('facebook')], [false, true]);
   writeFileSync(d.editPath, '{'); await assert.rejects(run(d)); assert.equal(stop('instagram'), true);
   writeFileSync(d.editPath, good); assert.deepEqual((await run(d)).map((x) => x.ok), [true, true]); assert.deepEqual([stop('instagram'), stop('facebook')], [false, false]);
+});
+
+test('a text swapped and approved during the handoff does not let the old text out', async () => {
+  const d = makeDesk({ channels: ['instagram'] }); store(d, record(d)); let calls = 0;
+  const r = await handoff({ root: d.root, client: d.biz.id, edition: d.edition, now: () => {
+    if (++calls === 2) {
+      const e = readJson(d.editPath); e.posts[0].text = 'Neuer Text'; writeJson(d.editPath, e);
+      store(d, record(d, { decision: 'rejected', at: iso(NOW - 2000) }));
+      store(d, record(d, { caption_sha256: sha('Neuer Text'), at: iso(NOW - 1000) }));
+    }
+    return NOW;
+  } });
+  assert.equal(r[0].ok, false); assert.equal(existsSync(join(d.dir, 'outbox', d.edition, 'instagram')), false);
+});
+
+test('a no marks every packed edition with the same film', async () => {
+  const now = Date.now(); const root = tmp(); const film = Buffer.from('one film, two editions'); const over = { at: iso(now - 5000), expires_at: iso(now + DAY) };
+  const [a, b] = ['woche-01', 'woche-02'].map((edition) => makeDesk({ root, film, edition, channels: ['instagram'] }));
+  for (const d of [a, b]) { store(d, record(d, over)); await handoff({ root, client: d.biz.id, edition: d.edition }); }
+  const f = join(root, 'nein.json'); writeJson(f, record(a, { ...over, decision: 'rejected', at: iso(now - 1000) }));
+  execFileSync(process.execPath, [desk, 'approve', '--from', f, '--root', root]);
+  for (const d of [a, b]) assert.ok(existsSync(join(d.dir, 'outbox', d.edition, 'instagram', 'NICHT-VEROEFFENTLICHEN.txt')), d.edition);
+});
+
+test('a checkout with Windows line endings still gives a page the browser accepts', async () => {
+  const html = await shell({ title: 't', body: '', css: 'a{}\r\nb{}\r\n', script: 'let a;\r\nlet b;\r\n' });
+  for (const [, tag, text] of html.matchAll(/<(style|script)>([^]*?)<\/\1>/g)) {
+    const seen = createHash('sha256').update(text.replace(/\r\n?/g, '\n')).digest('base64');
+    assert.ok(html.includes(`'sha256-${seen}'`), tag);
+  }
 });

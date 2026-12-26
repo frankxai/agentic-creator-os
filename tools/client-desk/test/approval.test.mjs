@@ -96,6 +96,13 @@ test('two phones: a no within five minutes blocks, the same person may correct a
   assert.equal((await ask(d)).ok, true);
 });
 
+test('a phone clock a little ahead does not hide a later no that arrived first', async () => {
+  const d = makeDesk(); const min = 60_000;
+  store(d, record(d, { decision: 'rejected', at: iso(NOW + 2 * min) }), iso(NOW - min));
+  store(d, record(d, { at: iso(NOW + min) }), iso(NOW));
+  assert.equal((await ask(d, { now: NOW + 3 * min })).ok, false);
+});
+
 test('several answer files at once: none is skipped', async () => {
   const d = makeDesk(); const now = Date.now(); const yes = join(d.root, 'freigabe.json'); const no = join(d.root, 'aenderung.json');
   writeJson(yes, record(d, { at: iso(now - 2000), expires_at: iso(now + DAY) })); writeJson(no, record(d, { decision: 'rejected', at: iso(now - 1000) }));

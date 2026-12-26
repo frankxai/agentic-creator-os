@@ -48,8 +48,8 @@ const COMMANDS = {
     }
     for (const c of rows.find((r) => r.decision === 'rejected')?.changes ?? []) say(`  ${c.at_s === null || c.at_s === undefined ? 'Allgemein' : `Sekunde ${c.at_s}`}: ${c.text}`);
     if (rows.some((r) => r.decision === 'rejected')) {
-      const { flagOutbox } = await import('./lib/handoff.mjs');
-      for (const r of rows) if (r.decision === 'rejected') await flagOutbox({ root: o.root, ...r });
+      const { flagChannel } = await import('./lib/handoff.mjs');
+      for (const r of rows) if (r.decision === 'rejected') await flagChannel({ root: o.root, client: r.client, channel: r.channel });
     }
     return rows.some((r) => r.status === 'refused') ? 1 : 0;
   },

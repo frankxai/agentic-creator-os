@@ -14,11 +14,14 @@ export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 const day = (d) => new Intl.DateTimeFormat('de-DE', { dateStyle: 'long', timeZone: 'Europe/Berlin' }).format(d);
 const pin = (s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
 
-export async function shell({ colour, title, css = '', body, script = '', head = '' }) {
+export async function shell({ colour, title, css = '', body, script: rawScript = '', head = '' }) {
+  // Browsers read line ends as LF before they check the hash, so a Windows checkout must hash the same.
+  const lf = (s) => s.replace(/\r\n?/g, '\n');
+  const script = lf(rawScript);
   const font = (await readFile(here('font/schibsted-grotesk-latin-wght-normal.woff2'))).toString('base64');
   const t = theme(/^#[0-9a-f]{6}$/i.test(colour ?? '') ? colour : '#1f5f8b');
-  const style = `@font-face{font-family:Schibsted;font-weight:400 900;src:url(data:font/woff2;base64,${font}) format("woff2")}`
-    + `:root{${cssVars(t.light)}}@media (prefers-color-scheme:dark){:root{${cssVars(t.dark)}}}${await readFile(here('base.css'), 'utf8')}${css}`;
+  const style = lf(`@font-face{font-family:Schibsted;font-weight:400 900;src:url(data:font/woff2;base64,${font}) format("woff2")}`
+    + `:root{${cssVars(t.light)}}@media (prefers-color-scheme:dark){:root{${cssVars(t.dark)}}}${await readFile(here('base.css'), 'utf8')}${css}`);
   const csp = `default-src 'none';style-src ${pin(style)};script-src ${script ? pin(script) : "'none'"};font-src data:;img-src data: blob:;media-src blob:;connect-src 'self';base-uri 'none';form-action 'none'`;
   return `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">

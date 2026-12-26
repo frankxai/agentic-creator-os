@@ -215,7 +215,9 @@ function faultOf(r, { client, post, film, rejections, now }) {
   // Newer by either clock is enough: a slow phone clock must not hide a no.
   // A rejection with an unreadable time blocks as well.
   // Two people means two clocks, so their times need a clear distance.
-  const older = (n) => time(n.received_at) <= received && Math.min(time(n.at), time(n.received_at)) + (sameName(n.person, r.person) ? 0 : CLOCK_SKEW) < at;
+  // Both clocks are compared on their own. Only a phone clock that is plainly wrong falls back to the arrival.
+  const saidAt = (n) => (time(n.at) > time(n.received_at) + CLOCK_SKEW ? time(n.received_at) : time(n.at));
+  const older = (n) => time(n.received_at) <= received && saidAt(n) + (sameName(n.person, r.person) ? 0 : CLOCK_SKEW) < at;
   const blocked = rejections.find((n) => !older(n));
   if (blocked) return ['rejected', `${blocked.person || 'Jemand'} hat nach dieser Freigabe eine Änderung gewünscht.`];
   return null;
