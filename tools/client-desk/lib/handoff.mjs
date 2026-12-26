@@ -104,7 +104,8 @@ async function pack({ root, client: clientId, edition: editionId, channels, now 
   return out;
 }
 
-const until = (v) => new Date(Math.min(Date.parse(v.approval.expires_at), Date.parse(v.approval.at) + v.client.days * 86_400_000));
+/** The real end of a yes: never later than the brief allows. */
+export const until = (v) => new Date(Math.min(Date.parse(v.approval.expires_at), Date.parse(v.approval.at) + v.client.days * 86_400_000));
 
 const checklist = ({ v, film, channel, clientId, editionId }) => `# ${v.edition.title}: ${v.post.channelName}
 

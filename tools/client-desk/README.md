@@ -78,7 +78,7 @@ A typed name records a decision. It does not prove who typed it, and someone who
 
 - Films up to 60 MB are packed into the page. Above that, send the film along; the owner picks it and the page checks it.
 - The page needs a browser. A mail or chat preview may not run it, and the page then says so.
-- No import file for Metricool or Postiz is written. Their column lists could not be checked against the official pages, and a guessed file could schedule the wrong thing. Open.
+- `plan` writes a draft row for Metricool from the client's own template. An import into a real account is untested. There is no file for Postiz, because its format could not be checked.
 - A recommendation in the weekly page needs four films with complete enquiry numbers in four weeks, at least three enquiries for the best, and twice as many as the second.
 
 ## Test

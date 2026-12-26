@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DeskError, writeAtomic } from './core.mjs';
-import { canSchedule } from './handoff.mjs';
+import { canSchedule, until } from './handoff.mjs';
 
 const NETWORK = { instagram: 'instagram', facebook: 'facebook', linkedin: 'linkedin', 'google-business': 'gbp', tiktok: 'tiktok', youtube: 'youtube', pinterest: 'pinterest', threads: 'threads', bluesky: 'bluesky' };
 const FLAGS = [...Object.values(NETWORK), 'twitter/x'];
@@ -54,7 +54,7 @@ export async function writePlan({ root, client, edition, channel, template, at, 
     if (!v.ok) return v;
     const reasons = [];
     if (when.ms <= clock()) reasons.push({ code: 'time_past', text: 'Der Termin liegt in der Vergangenheit.' });
-    if (when.ms > Date.parse(v.approval.expires_at)) reasons.push({ code: 'time_after_yes', text: 'Am gewählten Termin ist die Freigabe abgelaufen.' });
+    if (when.ms >= until(v).getTime()) reasons.push({ code: 'time_after_yes', text: 'Am gewählten Termin ist die Freigabe abgelaufen.' });
     return { ...v, ok: !reasons.length, reasons };
   };
   let v = await ask();

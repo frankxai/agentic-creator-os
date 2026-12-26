@@ -37,6 +37,10 @@ test('the date must lie ahead and inside the yes', async () => {
   const { o } = await ready(); assert.deepEqual(codes(await writePlan({ ...o, at: '2027-01-01T09:00' })), ['time_past']);
   assert.deepEqual(codes(await writePlan({ ...o, at: iso(NOW + 14 * DAY).slice(0, 16) })), ['time_after_yes']);
 });
+test('a record that claims more days than the brief allows does not stretch the date', async () => {
+  const { o } = await ready({ yes: { expires_at: iso(NOW + 60 * DAY) } });
+  assert.deepEqual(codes(await writePlan({ ...o, at: iso(NOW + 20 * DAY).slice(0, 16) })), ['time_after_yes']);
+});
 test('wrong template, link, channel, time and a missing file are clear errors', async () => {
   const { o } = await ready({ head: HEAD.replace('Draft,', '') }); await assert.rejects(writePlan(o), /draft/);
   const g = (await ready()).o;
