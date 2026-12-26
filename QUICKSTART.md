@@ -10,7 +10,7 @@ cd agentic-creator-os
 sed -n '1,220p' install.sh
 ```
 
-The installer writes into shared agent directories. Back up same-named files if you already maintain a customized profile.
+The installer writes into your Claude profile. It never replaces a file of yours. If a file with the same name has different content, it stops before copying anything. To see every file and every clash first, add `--dry-run`.
 
 ## 2. Run an isolated Claude install
 
@@ -22,10 +22,12 @@ export CLAUDE_HOME="$(mktemp -d)"
 find "$CLAUDE_HOME" -type f | sort
 ```
 
-The isolated smoke path is also exercised by:
+`--minimal` installs ten creator skills and three commands (`/acos`, `/studio`, `/generate-video`). It installs no agent profiles and no hook scripts.
+
+`CLAUDE_HOME` is read by this installer, not by Claude Code. To try the isolated profile, run:
 
 ```bash
-npm run verify:public-surface
+CLAUDE_CONFIG_DIR="$CLAUDE_HOME" claude
 ```
 
 ## 3. Install into your Claude profile
@@ -34,14 +36,19 @@ When the isolated result matches your expectations:
 
 ```bash
 unset CLAUDE_HOME
-./install.sh --platform=claude
+./install.sh --platform=claude --minimal   # the small creator set
+./install.sh --platform=claude             # or everything
 ```
 
-Open a project with Claude Code and ask it to read the repository instructions:
+Open Claude Code in any folder and type `/acos`. It asks what you are making. You can also give it the task directly:
 
 ```text
-Read CLAUDE.md and AGENTS.md. List the ACOS skills and commands that are relevant to this project, using only files that exist locally.
+/acos a 45 second video about why I stopped using a content calendar
 ```
+
+Images, clips, and songs need an account with an outside tool. Without one you get the prompts, not the media.
+
+Hook scripts are part of the full install, but they do not run until you register them in the profile's `settings.json`.
 
 Useful source entry points:
 
@@ -49,6 +56,7 @@ Useful source entry points:
 .claude/commands/acos.md
 .claude/skill-rules.json
 .claude/skills/
+skills/
 .claude/agents/
 .claude/hooks/
 ```
@@ -68,7 +76,7 @@ These flags generate files for the selected target. Verify the generated output 
 
 ## Plugin installation
 
-The full catalog still installs with `./install.sh`. The small marketplace plugin is `creator-os-core`, listed in `.claude-plugin/marketplace.json`.
+The full catalog installs with `./install.sh --platform=claude`. The small marketplace plugin is `creator-os-core`, listed in `.claude-plugin/marketplace.json`.
 
 The separate [agentic-creator-skills](https://github.com/frankxai/agentic-creator-skills) repository is the companion plugin catalog.
 
@@ -82,6 +90,8 @@ The separate [agentic-creator-skills](https://github.com/frankxai/agentic-creato
 - 83 top-level agent profiles;
 - 9 installable shell hooks;
 - 32 activation rules.
+
+The skill count covers `.claude/skills`. The installer also copies the top-level `skills/` folder and prints how many skills it wrote.
 
 The definitions for each count are documented in [README.md](README.md).
 

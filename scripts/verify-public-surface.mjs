@@ -10,11 +10,12 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, isAbsolute, join, win32 } from 'node:path'
+import { basename, dirname, isAbsolute, join, win32 } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -57,6 +58,23 @@ function readCanonicalFiles() {
   }
 }
 
+// The folders a full Claude install must create under skills/: every folder in
+// .claude/skills plus every skill in the top-level skills/ tree (one or two
+// levels deep), minus the skills whose SKILL.md is empty.
+function installableSkillFolders() {
+  const isSkill = (path) => existsSync(join(path, 'SKILL.md'))
+  const isEmptySkill = (path) => isSkill(path) && statSync(join(path, 'SKILL.md')).size === 0
+  const folders = (path) => readdirSync(path, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => join(path, entry.name))
+  const topLevel = folders(join(ROOT, 'skills'))
+  const found = [
+    ...folders(join(ROOT, '.claude', 'skills')),
+    ...[...topLevel, ...topLevel.flatMap(folders)].filter(isSkill),
+  ]
+  return [...new Set(found.filter((path) => !isEmptySkill(path)).map((path) => basename(path)))].sort()
+}
+
 function measureRepository(rules) {
   const skillFiles = walkFiles(
     join(ROOT, '.claude', 'skills'),
@@ -89,21 +107,7 @@ function measureRepository(rules) {
     ? rules.activation_rules.length
     : 0
 
-  const installSkillGroups = countTopLevel(
-    join(ROOT, '.claude', 'skills'),
-    (entry) => entry.isDirectory()
-  )
-
-  const installCommandFiles = countTopLevel(
-    join(ROOT, '.claude', 'commands'),
-    (entry) => entry.isFile() && entry.name.endsWith('.md')
-  )
-
-  const installAgentFiles = countTopLevel(
-    join(ROOT, '.claude', 'agents'),
-    (entry) =>
-      entry.isFile() && (entry.name.endsWith('.md') || entry.name.endsWith('.json'))
-  )
+  const installSkillGroups = installableSkillFolders().length
 
   return {
     skillFiles: skillFiles.length,
@@ -115,8 +119,6 @@ function measureRepository(rules) {
     installableShellHooks,
     activationRules,
     installSkillGroups,
-    installCommandFiles,
-    installAgentFiles,
   }
 }
 
@@ -125,6 +127,10 @@ function verifyVersion(canonical) {
   assert.ok(installVersion, 'install.sh must declare VERSION')
   assert.equal(canonical.packageJson.version, canonical.plugin.version)
   assert.equal(canonical.packageJson.version, installVersion)
+  assert.ok(
+    canonical.readme.includes(`badge/version-${installVersion}-`),
+    'the README version badge must match package.json'
+  )
 }
 
 function verifyClaims(canonical, measured) {
@@ -185,6 +191,14 @@ function verifyClaims(canonical, measured) {
       )
     }
   }
+
+  const surface = `${measured.nonEmptySkillModules} skill modules, ${measured.topLevelCommands} slash commands, ` +
+    `${measured.topLevelAgents} agent profiles, ${measured.installableShellHooks} shell hooks, ` +
+    `${measured.activationRules} activation rules`
+  const surfaceSvg = readFileSync(join(ROOT, 'docs', 'brand', 'acos-surface.svg'), 'utf8')
+  assert.ok(canonical.readme.includes(surface), 'the README surface image text drifted')
+  assert.ok(surfaceSvg.includes(surface), 'the surface image description drifted')
+  assert.ok(surfaceSvg.includes(`>${measured.nonEmptySkillModules}</text>`), 'the surface image skill number drifted')
 
   const stats = canonical.plugin.stats
   assert.deepEqual(
@@ -297,10 +311,10 @@ function smokeInstall(canonical, measured, symlinkFixtureOnly = false) {
   const outsideSkill = join(tempRoot, 'outside-skill')
   const outsideSkillsRoot = join(tempRoot, 'outside-skills-root')
   const firstAgent = readdirSync(join(ROOT, '.claude', 'agents'))
-    .find((name) => name.endsWith('.md'))
+    .find((name) => name.endsWith('.md') && name !== 'CLAUDE.md')
   assert.ok(firstAgent, 'the installer needs a real agent collision fixture')
 
-  const install = (home) => execFileSync('bash', [join(ROOT, 'install.sh'), '--platform=claude', '--minimal'], {
+  const install = (home) => execFileSync('bash', [join(ROOT, 'install.sh'), '--platform=claude'], {
     cwd: ROOT,
     env: {
       ...process.env,
@@ -320,7 +334,7 @@ function smokeInstall(canonical, measured, symlinkFixtureOnly = false) {
       join(linkedSourceRoot, '.claude', 'skills', 'linked-skill'),
       process.platform === 'win32' ? 'junction' : 'dir',
     )
-    assert.throws(() => execFileSync('bash', [join(linkedSourceRoot, 'install.sh'), '--platform=claude', '--minimal'], {
+    assert.throws(() => execFileSync('bash', [join(linkedSourceRoot, 'install.sh'), '--platform=claude'], {
       cwd: linkedSourceRoot,
       env: { ...process.env, HOME: tempRoot, CLAUDE_HOME: linkedSourceHome },
       stdio: 'pipe',
@@ -337,7 +351,7 @@ function smokeInstall(canonical, measured, symlinkFixtureOnly = false) {
       join(linkedParentRoot, '.claude', 'skills'),
       process.platform === 'win32' ? 'junction' : 'dir',
     )
-    assert.throws(() => execFileSync('bash', [join(linkedParentRoot, 'install.sh'), '--platform=claude', '--minimal'], {
+    assert.throws(() => execFileSync('bash', [join(linkedParentRoot, 'install.sh'), '--platform=claude'], {
       cwd: linkedParentRoot,
       env: { ...process.env, HOME: tempRoot, CLAUDE_HOME: linkedParentHome },
       stdio: 'pipe',
@@ -350,7 +364,7 @@ function smokeInstall(canonical, measured, symlinkFixtureOnly = false) {
       'root alias must not install\n')
     copyFileSync(join(ROOT, 'install.sh'), join(linkedRepoRoot, 'install.sh'))
     symlinkSync(linkedRepoRoot, linkedRepoAlias, process.platform === 'win32' ? 'junction' : 'dir')
-    assert.throws(() => execFileSync('bash', [join(linkedRepoAlias, 'install.sh'), '--platform=claude', '--minimal'], {
+    assert.throws(() => execFileSync('bash', [join(linkedRepoAlias, 'install.sh'), '--platform=claude'], {
       cwd: linkedRepoAlias,
       env: { ...process.env, HOME: tempRoot, CLAUDE_HOME: linkedRepoHome },
       stdio: 'pipe',
@@ -404,8 +418,12 @@ function smokeInstall(canonical, measured, symlinkFixtureOnly = false) {
     )
 
     assert.equal(installedSkillGroups, measured.installSkillGroups)
-    assert.equal(installedCommandFiles, measured.installCommandFiles)
-    assert.equal(installedAgentFiles, measured.installAgentFiles)
+    assert.deepEqual(
+      readdirSync(join(claudeHome, 'skills')).sort(),
+      installableSkillFolders()
+    )
+    assert.equal(installedCommandFiles, measured.topLevelCommands)
+    assert.equal(installedAgentFiles, measured.topLevelAgents)
     assert.equal(installedShellHooks, measured.installableShellHooks)
     assert.ok(existsSync(join(claudeHome, 'skill-rules.json')))
     assert.ok(existsSync(join(claudeHome, 'acos', 'hooks.json')))

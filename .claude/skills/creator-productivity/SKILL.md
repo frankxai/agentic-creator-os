@@ -76,7 +76,7 @@ When beginning a creative session:
 1. Read TASKS.md — flag anything overdue or blocking
 2. Read CREATOR.md — confirm active projects and voice
 3. Check if any project briefs in creator-memory/projects/ need review
-4. Present orientation summary (see references/session-templates.md)
+4. Present a short summary: what is active, what is blocked, what to do first
 
 ## Weekly Maintenance
 
@@ -89,6 +89,6 @@ Offer weekly (or on request):
 ## File Initialization
 
 If TASKS.md doesn't exist: create with standard template.
-If CREATOR.md doesn't exist: offer to run `/creator-sprint` for full setup, or create minimal version from current conversation context.
+If CREATOR.md doesn't exist: ask for two or three writing samples and the current projects, then create it from the answers and the conversation so far.
 
 See `references/file-templates.md` for standard file templates.
