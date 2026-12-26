@@ -2,3 +2,4 @@ clients/
 *.tmp
 examples/**/pruefseite.html
 examples/**/outbox/
+examples/**/woche-*.html
