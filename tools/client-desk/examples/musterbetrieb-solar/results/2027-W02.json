@@ -1,4 +1,4 @@
 [
-  { "schema": "result.v1", "client": "musterbetrieb-solar", "week": "2027-W02", "channel": "instagram", "artifact_sha256": "76e98995c53de43bdaae7144cc0053d0e9d621811a97c778a56de727df7d10ec", "views": 1240, "saves": 18, "shares": 6, "enquiries": 3, "qualified": 2, "signed": null, "source": "Erfundenes Beispiel" },
-  { "schema": "result.v1", "client": "musterbetrieb-solar", "week": "2027-W02", "channel": "facebook", "artifact_sha256": "76e98995c53de43bdaae7144cc0053d0e9d621811a97c778a56de727df7d10ec", "views": 410, "saves": null, "shares": 2, "enquiries": 1, "qualified": 1, "signed": 1, "source": "Erfundenes Beispiel" }
+  { "schema": "result.v1", "client": "musterbetrieb-solar", "week": "2027-W02", "channel": "instagram", "artifact_sha256": "825e5c45be2b700f2ec13ce09ac4ff16d9263f3d4227cc391d1597bae9231d3b", "views": 1240, "saves": 18, "shares": 6, "enquiries": 3, "qualified": 2, "signed": null, "source": "Erfundenes Beispiel" },
+  { "schema": "result.v1", "client": "musterbetrieb-solar", "week": "2027-W02", "channel": "facebook", "artifact_sha256": "825e5c45be2b700f2ec13ce09ac4ff16d9263f3d4227cc391d1597bae9231d3b", "views": 410, "saves": null, "shares": 2, "enquiries": 1, "qualified": 1, "signed": 1, "source": "Erfundenes Beispiel" }
 ]

@@ -51,6 +51,7 @@ export async function writeReview({ root, client: clientId, edition: editionId, 
   const data = {
     client: client.id, edition: ed.id, days: client.days, approvers: client.approvers.map((a) => a.name),
     film: { name: ed.edit.film, sha256: filmHash, type: TYPES[extname(ed.edit.film).toLowerCase()] ?? 'video/mp4' },
+    title: ed.title, contact_email: brief.contact_email || null,
     posts: ed.posts.map((p) => ({ channel: p.channel, text: p.text, review_sha256: p.review_sha256 })),
   };
   const [aw, ah] = String(ed.edit.aspect ?? '').split(':').map(Number);
@@ -62,27 +63,28 @@ export async function writeReview({ root, client: clientId, edition: editionId, 
   const body = `<a class="skip" href="#entscheidung">Zur Entscheidung</a>
 <main class="page">
 <header class="top"><p class="client">${esc(brief.name)}</p><h1>${esc(ed.title)}</h1><p class="soft">Ein Film für ${esc(channels)}. Bitte ansehen, lesen und entscheiden.</p></header>
-<div class="stage"><div class="film"><video id="video" controls playsinline preload="auto" hidden aria-label="Film: ${esc(ed.title)}"></video>
+<div class="stage"><div class="film"><button type="button" class="play" id="play" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Film ansehen</button><video id="video" controls playsinline preload="auto" hidden aria-label="Film: ${esc(ed.title)}"></video>
 <div class="wait" id="wait"><p id="wait-text"><noscript>Diese Vorschau kann den Film nicht zeigen. Bitte öffnen Sie die Datei in einem Browser, zum Beispiel Safari, Chrome oder Firefox.</noscript></p><button type="button" id="pick" hidden>Film auswählen</button><input type="file" id="file" accept="video/*" hidden></div></div>
 <div class="under"><p class="check" id="check" role="status">${icon('icon-ok', '<circle cx="12" cy="12" r="9.5"/><path d="m8 12.4 2.7 2.7L16 9.6"/>')}${icon('icon-bad', '<circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5m0 3.2v.1"/>')}<span id="check-text"></span></p>
+<p id="hint" hidden>Halten Sie den Film an der richtigen Stelle an und tippen Sie dann hier:</p>
 <button type="button" id="mark" disabled>Hier etwas ändern (0:00)</button></div></div>
 <div class="rest">
 <section aria-labelledby="h-text"><h2 id="h-text">Der Text zum Film</h2>
 ${groups(ed.posts).map((g) => `<div class="post"><div class="who"><i aria-hidden="true">${esc([...brief.name][0] ?? '')}</i><p><b>${esc(brief.name)}</b><span class="soft">auf ${esc(list(g.channels))}</span></p></div>
-<p class="text">${esc(g.text)}</p><dl>${g.link ? `<div><dt>${esc(ed.cta?.text || 'Link')}</dt><dd><a href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">${esc(g.link.replace(/^https?:\/\//, '').replace(/[?#].*$/, ''))}</a></dd></div>` : ''}<div><dt>Bildbeschreibung für blinde Menschen</dt><dd>${esc(g.alt)}</dd></div></dl></div>`).join('\n')}</section>
+<p class="text">${esc(g.text)}</p><dl>${g.link ? `<div><dt>${esc(ed.cta?.text || 'Link')}</dt><dd><a href="${esc(g.link)}" target="_blank" rel="noopener noreferrer">${esc((ed.edit.cta?.link ?? g.link).replace(/^https?:\/\//, ''))}</a><p class="soft">Dazu kommt eine Kennung, damit wir Anfragen zuordnen können.</p></dd></div>` : ''}<div><dt>Bildbeschreibung für blinde Menschen</dt><dd>${esc(g.alt)}</dd></div></dl></div>`).join('\n')}</section>
 <section aria-labelledby="h-facts"><h2 id="h-facts">Stimmt das so?</h2>
-${ed.claims.length ? `<ul class="facts">${ed.claims.map((c) => `<li><strong>${esc(c.text)}</strong><span class="soft">Quelle: ${source(c.source)}</span></li>`).join('')}</ul>` : '<p>Für diesen Film sind keine Tatsachen eingetragen.</p>'}</section>
+${ed.claims.length ? `<ul class="facts">${ed.claims.map((c) => `<li><strong>${esc(c.text)}</strong><span class="soft">Quelle: ${source(c.source)}</span></li>`).join('')}</ul>` : '<p>Für diesen Film sind keine Tatsachen eingetragen.</p>'}<p>Etwas falsch? Dann wählen Sie unten „Änderung wünschen“.</p></section>
 ${ed.illustrations.length ? `<section class="staged" aria-labelledby="h-ill"><h2 id="h-ill">Nicht echt gefilmt</h2><ul>${ed.illustrations.map((i) => `<li><button type="button" data-at="${i.at_s}" aria-label="Zur Stelle ${clock(i.at_s)} springen">${clock(i.at_s)}</button><span>Darstellung: ${esc(i.label)}</span></li>`).join('')}</ul></section>` : ''}
 <section class="decide" id="entscheidung" aria-labelledby="decision-title"><div id="form" class="done">
 <h2 id="decision-title">Ihre Entscheidung</h2>
 <div id="changing" class="done" hidden><ul class="notes" id="notes"></ul><p class="error" id="notes-error" role="alert"></p><button type="button" id="more">Noch eine Änderung</button></div>
-<div class="field"><label for="name">Ihr Vor- und Nachname</label><input id="name" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" required aria-describedby="name-error name-info"><p class="error" id="name-error" role="alert"></p><p class="soft" id="name-info">Der Name hält fest, wer entschieden hat. Er ist kein Ausweis.</p></div>
-<div id="choose" class="acts"><button type="button" class="main" id="approve" disabled>Freigeben</button><button type="button" id="change" disabled>Änderung wünschen</button>
-<p class="soft">Die Freigabe gilt nur für diesen Film mit diesem Text auf ${esc(channels)}, ${client.days} Tage lang.</p></div>
+<div class="field"><label for="name">Ihr Vor- und Nachname</label><input id="name" name="name" autocomplete="name" autocapitalize="words" spellcheck="false" required aria-describedby="name-error name-info"><p class="error" id="name-error" role="alert"></p><p class="soft" id="name-info">${client.approvers.length ? `Freigeben kann: ${esc(list(client.approvers.map((a) => a.name)))}. ` : ''}Der Name hält die Entscheidung fest, er ist kein Ausweis.</p></div>
+<div id="choose" class="acts"><p class="error" id="approve-error" role="alert"></p><button type="button" class="main" id="approve" disabled>Freigeben</button><button type="button" id="change" disabled>Änderung wünschen</button>
+<p class="soft">Mit der Freigabe dürfen wir genau diesen Film mit diesem Text auf ${esc(channels)} veröffentlichen, ${client.days} Tage lang.</p></div>
 <div class="acts" id="changing-acts" hidden><button type="button" class="main" id="send">Änderung speichern</button><button type="button" id="discard">Abbrechen, nichts ändern</button></div></div>
-<div id="done" class="done" hidden><h2 id="done-title" tabindex="-1"></h2><p>Die Datei liegt jetzt bei Ihren Downloads. Schicken Sie sie an ${esc(contact)}, zum Beispiel per E-Mail. Erst dann kennen wir Ihre Antwort.</p>
-<div class="acts"><button type="button" class="main" id="share" hidden>Datei senden</button><button type="button" id="copy">Antwort als Text kopieren</button><button type="button" id="again">Datei noch einmal speichern</button></div>
-<p id="done-info" role="status"></p><button type="button" class="quiet" id="undo">Entscheidung ändern</button></div></section>
+<div id="done" class="done" hidden><h2 id="done-title" tabindex="-1"></h2><p>Schicken Sie sie jetzt an ${esc(contact)}${brief.contact_email ? ` (${esc(brief.contact_email)})` : ''}. Erst dann zählt sie.</p>
+<div class="acts"><button type="button" class="main" id="share" hidden>Antwort senden</button>${brief.contact_email ? '<a class="button" id="mail">Per E-Mail senden</a>' : ''}<button type="button" id="copy">Als Nachricht kopieren</button></div>
+<p id="done-info" role="status"></p><p class="soft">Die Antwort liegt auch als Datei bei Ihren Downloads.</p><button type="button" class="quiet" id="again">Datei noch einmal speichern</button><button type="button" class="quiet" id="undo">Entscheidung ändern</button></div></section>
 <p class="stamp soft">Stand ${esc(day(now))}. Diese Seite sendet nichts von selbst.</p>
 </div></main>
 <template id="note"><li class="note"><div class="spot"><canvas hidden aria-hidden="true"></canvas><div><b class="where"></b><p><button type="button" class="quiet choose"></button><button type="button" class="quiet drop">Entfernen</button></p></div></div><div class="field"><label>Ihre Änderung</label><textarea rows="3"></textarea></div></li></template>

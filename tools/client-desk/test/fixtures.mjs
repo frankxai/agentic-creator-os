@@ -65,8 +65,9 @@ export function record(d, over = {}) {
   const channel = over.channel ?? 'instagram';
   const { biz, edition } = d;
   const seen = JSON.stringify([
-    biz.id, edition, channel, biz.title, taggedLink(biz, edition, channel), 'Ein Film von der Baustelle.',
-    [[biz.claim[0], biz.claim[1]]], [['Schema der Anlage', 4]],
+    biz.id, edition, channel, biz.name, channel[0].toUpperCase() + channel.slice(1), biz.title, 'Termin anfragen', taggedLink(biz, edition, channel),
+    'Ein Film von der Baustelle.', [[biz.claim[0], biz.claim[1]]],
+    [[sha(biz.id + 'shot'), 0, 4, null, null], [sha('grafik'), null, null, 2, 'Schema der Anlage']],
   ]);
   return {
     schema: 'approval.v1', client: biz.id, channel, artifact_sha256: sha(d.film), caption_sha256: sha(Buffer.from(biz.text, 'utf8')),

@@ -1,9 +1,9 @@
 [hidden]{display:none!important}
 button,input,textarea{font:inherit;color:inherit}
-button{min-height:3rem;padding:.625rem 1.25rem;border-radius:.75rem;border:1.5px solid var(--edge);background:transparent;font-weight:620;cursor:pointer;touch-action:manipulation}
+button,.button{min-height:3rem;padding:.625rem 1.25rem;border-radius:.75rem;border:1.5px solid var(--edge);background:transparent;font-weight:620;cursor:pointer;overflow-wrap:anywhere;touch-action:manipulation}
 button:hover{border-color:var(--ink)}
 button:active{transform:translateY(1px)}
-button.main{background:var(--button);border-color:var(--button);color:var(--onButton)}
+button.main,.button.main{background:var(--button);border-color:var(--button);color:var(--onButton)}
 button.main:hover{filter:brightness(1.08)}
 button.quiet{border-color:transparent;color:var(--accent);padding-inline:.5rem;margin-inline:-.5rem;text-decoration:underline;text-underline-offset:.2em}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -17,6 +17,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .top .client::before{background:#fff}
 .stage :focus-visible{outline-color:#fff}
 .film{background:#0b0d0c;color:#f1f3f2}
+.film{position:relative}
+.play{position:absolute;z-index:1;left:50%;top:42%;translate:-50% -50%;display:flex;align-items:center;gap:.5rem;min-height:3.75rem;padding:.5rem 1.625rem .5rem 1rem;border:0;border-radius:2rem;background:#fff;color:#101312;font-size:1.125rem;white-space:nowrap;box-shadow:0 .5rem 2rem #0006}
+.play svg{width:2rem;height:2rem}
+.play:active{transform:scale(.98)}
 .film video{display:block;width:min(100%,84svh * var(--ar));aspect-ratio:var(--ar);margin:auto;background:#000}
 .film .wait{display:grid;place-content:center;text-align:center;gap:1rem;width:min(100%,84svh * var(--ar));aspect-ratio:var(--ar);margin:auto;padding:1.5rem}
 .film .wait button{border-color:#8b9390}
@@ -56,7 +60,8 @@ textarea{min-height:6.5rem;resize:vertical}
 .error{color:var(--warn);font-weight:600}
 .error:empty{display:none}
 .acts{display:grid;gap:.75rem}
-.acts button{min-height:3.5rem;font-size:1.125rem}
+.button{display:grid;place-content:center;text-align:center;text-decoration:none;color:inherit}
+.acts button,.acts .button{min-height:3.5rem;font-size:1.125rem}
 .notes{display:grid;gap:1.25rem;list-style:none;padding:0}
 .note{display:grid;gap:.625rem;padding-bottom:1.25rem;border-bottom:1px solid var(--line)}
 .spot{display:flex;gap:1rem;align-items:center}
@@ -64,7 +69,7 @@ textarea{min-height:6.5rem;resize:vertical}
 .spot canvas{flex:none;width:3.75rem;height:auto;border-radius:.375rem;background:#000}
 .spot b{font-weight:640}
 .done{display:grid;gap:1.25rem}
-#undo{justify-self:start}
+#undo,#again{justify-self:start}
 #done-info:empty{display:none}
 .done h2+p{margin-top:-.5rem}
 @media (min-width:62rem){
@@ -84,3 +89,10 @@ textarea{min-height:6.5rem;resize:vertical}
 @media (max-width:61.99rem){.top{order:0}.stage{order:1}.rest{order:2}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}button{transition:border-color .15s,filter .15s}}
 @media (forced-colors:active){.client::before,.who i{border:1px solid}}
+
+/* Every stack may shrink, so large text wraps and never runs off the side. */
+.top,.under,section,.post,.post dl,.post dl div,.facts li,.field,.acts,.notes,.note,.done,.staged ul{grid-template-columns:minmax(0,1fr)}
+.post p.text,.post dd{overflow-wrap:anywhere}
+.who p,.spot div,.staged li span,#check-text{min-width:0}
+h1,h2{overflow-wrap:anywhere}
+.stage button,.under{max-width:100%}

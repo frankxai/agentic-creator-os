@@ -1,7 +1,7 @@
 // Packs what the owner said yes to. Copies files, writes text, publishes nothing.
 import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import { extname, join } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 import { DeskError, canPublish, isId, loadClient, loadEdition, sha256, sha256File, writeAtomic } from './core.mjs';
 
 const STOP = 'NICHT-VEROEFFENTLICHEN.txt';
@@ -11,8 +11,7 @@ const day = (iso) => new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeS
 /** Marks an earlier handoff that no longer has a yes. */
 export async function flagOutbox({ root, client, edition, channel, reasons }) {
   if (![client, edition, channel].every(isId)) return false;
-  const c = await loadClient(root, client);
-  const dir = join(c.dir, 'outbox', edition, channel);
+  const dir = join(resolve(root), client, 'outbox', edition, channel);
   if (!(await exists(dir))) return false;
   const why = reasons ?? (await canPublish({ root, client, edition, channel })).reasons;
   if (!why.length) return false;
@@ -20,7 +19,21 @@ export async function flagOutbox({ root, client, edition, channel, reasons }) {
   return true;
 }
 
-export async function handoff({ root, client: clientId, edition: editionId, channels, now = () => Date.now() }) {
+export async function handoff(o) {
+  let rows = [];
+  try { rows = await pack(o); return rows; } finally {
+    // Every older pack of this edition that has no yes right now gets its mark, also after an error.
+    const { root, client, edition, now = () => Date.now() } = o;
+    const base = [client, edition].every(isId) ? join(resolve(root), client, 'outbox', edition) : null;
+    for (const channel of base ? await readdir(base).catch(() => []) : []) {
+      if (!isId(channel) || rows.some((r) => r.channel === channel)) continue;
+      const v = await canPublish({ root, client, edition, channel, now: now() });
+      if (!v.ok) await flagOutbox({ root, client, edition, channel, reasons: v.reasons });
+    }
+  }
+}
+
+async function pack({ root, client: clientId, edition: editionId, channels, now = () => Date.now() }) {
   const client = await loadClient(root, clientId);
   const edition = await loadEdition(client, editionId);
   const wanted = channels?.length ? [...new Set(channels)] : edition.posts.map((p) => p.channel);

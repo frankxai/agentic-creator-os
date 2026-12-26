@@ -2,7 +2,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -31,6 +31,7 @@ async function open(d, { review = {}, init, ready = true, ...ctx } = {}) {
   if (ready) await p.waitForSelector('#approve:enabled');
   return { p, problems, path: r.path };
 }
+const watch = (p) => p.evaluate(() => document.getElementById('video').play());
 async function save(p, action, to) { const [dl] = await Promise.all([p.waitForEvent('download'), action()]); await dl.saveAs(to); return readJson(to); }
 
 test('opens at 375 px, approves, and the desk accepts the saved file', opts, async () => {
@@ -38,7 +39,7 @@ test('opens at 375 px, approves, and the desk accepts the saved file', opts, asy
   assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 375);
   const before = await cli('can-publish', `${d.biz.id}/${d.edition}`, '--channel', 'instagram', '--root', d.root);
   assert.equal(before.code, 1); assert.match(before.out, /^Nein/);
-  await p.fill('#name', '  maria  müller ');
+  await p.click('#play'); await p.fill('#name', '  maria  müller ');
   const file = join(d.root, 'antwort.json');
   const rows = await save(p, () => p.click('#approve'), file);
   assert.equal(rows.length, 2); assert.equal(rows[0].artifact_sha256, sha(FILM)); assert.equal(rows[0].person, 'Maria Müller');
@@ -51,7 +52,7 @@ test('opens at 375 px, approves, and the desk accepts the saved file', opts, asy
 
 test('with the keyboard only, in dark mode', opts, async () => {
   const d = makeDesk({ film: FILM, biz: JOINERY, channels: ['instagram'] }); const { p } = await open(d, { colorScheme: 'dark' });
-  await p.focus('#name'); await p.keyboard.type('Jörg Groß'); await p.keyboard.press('Tab');
+  await p.focus('#name'); await p.keyboard.type('Jörg Groß'); await p.keyboard.press('Tab'); await watch(p);
   const r = await save(p, () => p.keyboard.press('Enter'), join(d.root, 'a.json'));
   assert.equal(r.decision, 'approved'); assert.equal(await p.evaluate(() => document.activeElement.id), 'done-title');
 });
@@ -80,6 +81,9 @@ test('a page with another film inside cannot approve', opts, async () => {
   const d = makeDesk({ film: FILM }); const other = Buffer.from(FILM); other[90_000] ^= 1;
   const { p } = await open(d, { ready: false, review: { patch: (h) => h.replace(FILM.toString('base64'), other.toString('base64')) } });
   await p.waitForSelector('#check.bad'); assert.equal(await p.isDisabled('#approve'), true); assert.match(await p.textContent('#check'), /Falsche Fassung/);
+  // A no still works, and it is about the film that was sent.
+  await p.click('#change'); await p.fill('textarea', 'Bitte nicht zeigen'); await p.fill('#name', 'Maria Müller');
+  const rows = await save(p, () => p.click('#send'), join(d.root, 'n.json')); assert.equal(rows[0].artifact_sha256, sha(FILM)); assert.equal(rows[0].opened_sha256, sha(other));
 });
 
 test('a film too large for the page is picked by hand and checked', opts, async () => {
@@ -94,7 +98,7 @@ test('a film too large for the page is picked by hand and checked', opts, async 
 test('the built-in SHA-256 gives the same hash without crypto.subtle', opts, async () => {
   const d = makeDesk({ film: FILM }); const { p } = await open(d, { init: () => Object.defineProperty(Crypto.prototype, 'subtle', { value: undefined }) });
   assert.equal(await p.evaluate(() => crypto.subtle), undefined);
-  await p.fill('#name', 'Maria Müller'); const rows = await save(p, () => p.click('#approve'), join(d.root, 'a.json'));
+  await watch(p); await p.fill('#name', 'Maria Müller'); const rows = await save(p, () => p.click('#approve'), join(d.root, 'a.json'));
   assert.equal(rows[0].artifact_sha256, sha(FILM)); assert.equal(rows[0].caption_sha256, sha(Buffer.from(d.biz.text, 'utf8')));
 });
 
@@ -107,10 +111,41 @@ test('hostile words stay words, and sizes hold', opts, async () => {
   const d = makeDesk({ film: FILM }); const e = readJson(d.editPath);
   e.title = '</script><img src=x onerror=alert(1)> & Söhne'; e.posts[0].text = e.posts[1].text = '<b>fett</b> $& $1 </script>'; writeJson(d.editPath, e);
   const { p, problems } = await open(d); assert.deepEqual(problems, []);
-  assert.equal(await p.textContent('h1'), e.title); assert.equal(await p.textContent('.post .text'), e.posts[0].text);
+  assert.equal(await p.textContent('h1'), e.title); assert.match(await p.textContent('.post dd a'), /ort=nord#form$/); assert.equal(await p.textContent('.post .text'), e.posts[0].text);
   await p.click('#change');
   const small = await p.evaluate(() => [...document.querySelectorAll('button,input,textarea,a:not(.skip)')].filter((x) => x.offsetParent && (x.getBoundingClientRect().height < 44 || x.getBoundingClientRect().width < 44)).map((x) => x.outerHTML));
   assert.deepEqual(small, []);
   const tiny = await p.evaluate(() => [...document.querySelectorAll('body *')].filter((x) => x.offsetParent && x.textContent.trim() && parseFloat(getComputedStyle(x).fontSize) < 16).length);
   assert.equal(tiny, 0);
+});
+
+test('an unwatched film needs a second tap', opts, async () => {
+  const d = makeDesk({ film: FILM }); const { p } = await open(d); let n = 0; p.on('download', () => n++);
+  await p.fill('#name', 'Maria Müller'); await p.click('#approve'); assert.match(await p.textContent('#approve-error'), /noch nicht abgespielt/); assert.equal(n, 0);
+  await save(p, () => p.click('#approve'), join(d.root, 'a.json'));
+});
+
+test('sound without a picture blocks the yes', opts, async () => {
+  const wav = join(makeDesk().root, 'ton.webm'); execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'sine=d=2', '-c:a', 'libopus', wav]);
+  const d = makeDesk({ film: readFileSync(wav), filmName: 'ton.webm' }); const { p } = await open(d, { ready: false });
+  await p.waitForSelector('#check.bad'); assert.equal(await p.isDisabled('#approve'), true);
+});
+
+test('the e-mail carries the answer, and the page remembers it', opts, async () => {
+  const d = makeDesk({ film: FILM }); const b = join(d.dir, 'brief.json'); writeJson(b, { ...readJson(b), contact_email: 'team@example.org' });
+  const { p } = await open(d); await watch(p); await p.fill('#name', 'Maria Müller'); await save(p, () => p.click('#approve'), join(d.root, 'a.json'));
+  const mail = new URL(await p.getAttribute('#mail', 'href')); const body = mail.searchParams.get('body');
+  assert.equal(mail.pathname, 'team@example.org'); assert.match(body, /^Maria Müller gibt den Film/);
+  const f = join(d.root, 'mail.txt'); writeFileSync(f, body); const a = await cli('approve', '--from', f, '--root', d.root); assert.equal(a.code, 0, a.out);
+  await p.reload(); assert.match(await p.textContent('#done-title'), /freigegeben. Schon gesendet/);
+  await p.click('#undo'); await p.reload(); await p.waitForSelector('#approve:enabled'); assert.equal(await p.isVisible('#approve'), true);
+});
+
+test('text at 200 % and a 320 px screen do not run off the side', opts, async () => {
+  const d = makeDesk({ film: FILM }); const { p } = await open(d, { viewport: { width: 320, height: 640 } });
+  const over = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert.equal(await over(), 0); await p.setViewportSize({ width: 375, height: 812 });
+  await p.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('html{font-size:200%}'); document.adoptedStyleSheets = [s]; });
+  assert.equal(await over(), 0); await p.click('#change'); assert.equal(await over(), 0);
+  await p.fill('textarea', 'x'); await p.fill('#name', 'Maria Müller'); await p.click('#send'); assert.equal(await over(), 0);
 });

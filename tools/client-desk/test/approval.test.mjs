@@ -27,6 +27,15 @@ const FAULTS = {
   'link changed after approval': { code: 'details_changed', f: (d) => change(d.editPath, (e) => { e.cta.link = 'https://example.org/other'; }) },
   'fact changed after approval': { code: 'details_changed', f: (d) => change(d.editPath, (e) => { e.claims[0].text += ' Garantiert.'; }) },
   'illustration mark removed': { code: 'consent', f: (d) => change(d.editPath, (e) => { delete e.shots[1].illustration; }) },
+  'shot removed from the list after consent was withdrawn': { code: 'details_changed', f: (d) => { change(footage(d), (r) => { r.consent.status = 'withdrawn'; }); change(d.editPath, (e) => { e.shots = e.shots.slice(1); }); } },
+  'withdrawal with an uppercase hash': { code: 'consent', f: (d) => writeJson(join(d.dir, 'footage', 'b.json'), { ...readJson(footage(d)), sha256: readJson(footage(d)).sha256.toUpperCase(), consent: { status: 'withdrawn' } }) },
+  'footage record with a broken hash': { code: 'unreadable', f: (d) => writeJson(join(d.dir, 'footage', 'c.json'), { schema: 'footage.v1', sha256: 'abc', consent: { status: 'withdrawn' } }) },
+  'channel renamed after approval': { code: 'details_changed', f: (d) => change(join(d.dir, 'channels.json'), (c) => { c.channels[0].name = 'TikTok'; }) },
+  'business renamed after approval': { code: 'details_changed', f: (d) => change(join(d.dir, 'brief.json'), (b) => { b.name = 'Andere Firma'; }) },
+  'link label changed after approval': { code: 'details_changed', f: (d) => change(d.editPath, (e) => { e.cta.text = 'Jetzt kaufen'; }) },
+  'a no for this edition with another copy of the film': { code: 'rejected', f: (d) => store(d, record(d, { decision: 'rejected', artifact_sha256: sha('other copy'), at: iso(NOW - 3600_000) })) },
+  'a no written by hand as "abgelehnt"': { code: 'unreadable', f: (d) => store(d, record(d, { decision: 'abgelehnt' })) },
+  'a no without a film hash': { code: 'unreadable', f: (d) => store(d, record(d, { decision: 'rejected', artifact_sha256: null })) },
   'consent for another channel only': { code: 'consent', f: (d) => change(footage(d), (r) => { r.consent.channels = ['youtube']; }) },
   'person visible and nobody checked': { code: 'consent', f: (d) => change(footage(d), (r) => { r.people = 'unknown'; }) },
   'broken approval file': { code: 'unreadable', f: (d) => writeFileSync(join(d.dir, 'approvals', 'half.json'), '{"schema":"appro') },
@@ -77,6 +86,32 @@ test('order of decisions: the newest one counts, by phone clock and by arrival',
   rmSync(p);
   store(d, record(d, { decision: 'rejected', at: iso(NOW - 3 * DAY) }));
   assert.equal((await ask(d)).ok, true, 'an older no does not cancel a newer yes');
+});
+
+test('two phones: a no within five minutes blocks, the same person may correct a no at once', async () => {
+  const d = makeDesk(); store(d, record(d));
+  const p = store(d, record(d, { decision: 'rejected', person: 'Azubi Tom', at: iso(NOW - DAY - 180_000) }));
+  assert.equal((await ask(d)).ok, false); rmSync(p);
+  store(d, record(d, { decision: 'rejected', at: iso(NOW - DAY - 180_000) }));
+  assert.equal((await ask(d)).ok, true);
+});
+
+test('several answer files at once: none is skipped', async () => {
+  const d = makeDesk(); const now = Date.now(); const yes = join(d.root, 'freigabe.json'); const no = join(d.root, 'aenderung.json');
+  writeJson(yes, record(d, { at: iso(now - 2000), expires_at: iso(now + DAY) })); writeJson(no, record(d, { decision: 'rejected', at: iso(now - 1000) }));
+  for (const args of [['--from', yes, no], ['--from', no, '--from', yes]]) {
+    const out = await new Promise((res) => { const c = spawn(process.execPath, [desk, 'approve', ...args, '--root', d.root]); let o = ''; c.stdout.on('data', (x) => (o += x)); c.on('close', () => res(o)); });
+    assert.match(out, /Änderungswunsch/); assert.match(out, /Freigabe/);
+    assert.equal((await ask(d, { now: Date.now() })).ok, false);
+  }
+});
+
+test('an answer pasted from a message is read, also after line breaks and quoting', async () => {
+  const d = makeDesk(); const f = join(d.root, 'mail.txt');
+  const code = Buffer.from(JSON.stringify([record(d)])).toString('base64url').replace(/(.{60})/g, '$1\r\n> ');
+  writeFileSync(f, `Hallo,\r\nMaria Müller gibt frei.\r\n> [[${code}]]\r\nGrüße`);
+  assert.equal((await importApproval({ root: d.root, file: f, now: NOW }))[0].status, 'stored');
+  writeFileSync(f, `[[${code.slice(0, 200)}]]`); await assert.rejects(importApproval({ root: d.root, file: f, now: NOW }));
 });
 
 test('a no for the same film with another text still blocks', async () => {

@@ -116,7 +116,9 @@ export async function loadEdition(client, id) {
       channel: channel.id, channelName: channel.name ?? channel.id, text: p.text, alt: p.alt, link: url,
       caption_sha256: sha256(Buffer.from(p.text, 'utf8')),
       // Binds the yes to everything else the owner sees beside film and text.
-      review_sha256: sha256(JSON.stringify([client.id, id, channel.id, title, url, p.alt, claims.map((c) => [c.text, c.source]), illustrations.map((i) => [i.label, i.at_s])])),
+      // The shot list is in, so a shot without consent cannot leave the list and keep the yes.
+      review_sha256: sha256(JSON.stringify([client.id, id, channel.id, client.brief.name, channel.name ?? channel.id, title, edit.cta?.text ?? null, url, p.alt,
+        claims.map((c) => [c.text, c.source]), shots.map((s) => [s.sha256, s.in_s ?? null, s.out_s ?? null, s.hold_s ?? null, s.illustration ?? null])])),
     };
   });
   return { id, dir, edit, title, filmPath, filmSize: stat.size, claims, shots, illustrations, posts, cta: edit.cta ?? null };
@@ -127,6 +129,7 @@ function readShots(shots) {
   const illustrations = [];
   let at = 0;
   for (const s of shots) {
+    if (typeof s?.sha256 === 'string') s.sha256 = s.sha256.toLowerCase();
     if (!HASH.test(s?.sha256 ?? '')) throw new DeskError('edit.json: eine Aufnahme hat keine gültige Prüfsumme');
     if (s.illustration) illustrations.push({ label: typeof s.illustration === 'string' ? s.illustration : s.caption || 'Darstellung', at_s: Math.round(at * 10) / 10 });
     const len = s.hold_s ?? s.out_s - s.in_s;
@@ -140,6 +143,10 @@ function readShots(shots) {
 export async function consentProblems(client, edition, channel) {
   const footage = await readRecords(join(client.dir, 'footage'));
   const out = new Set();
+  for (const r of footage) {
+    r.sha256 = String(r.sha256).toLowerCase();
+    if (!HASH.test(r.sha256)) throw new DeskError('Ein Eintrag in footage hat keine gültige Prüfsumme.');
+  }
   for (const shot of edition.shots) {
     const records = footage.filter((r) => r.sha256 === shot.sha256);
     const name = shot.file ?? shot.sha256.slice(0, 8);
@@ -172,8 +179,11 @@ export async function canPublish({ root, client: clientId, edition: editionId, c
     for (const text of await consentProblems(client, edition, channel)) add('consent', text);
     const mine = records.filter((r) => r.client === client.id && r.channel === channel);
     const approvals = mine.filter((r) => r.decision !== 'rejected');
-    // A no counts from anyone, for this film on this channel, whatever the text was.
-    const rejections = mine.filter((r) => r.decision === 'rejected' && r.artifact_sha256 === film);
+    // A record nobody can read for certain might be a no.
+    if (records.some((r) => !isId(r.client) || !isId(r.channel)) || mine.some((r) => !['approved', 'rejected'].includes(r.decision) || !HASH.test(r.artifact_sha256 ?? '')))
+      add('unreadable', 'Im Ordner approvals liegt eine Antwort, die nicht eindeutig lesbar ist.');
+    // A no counts from anyone, for this film or this edition on this channel, whatever the text was.
+    const rejections = mine.filter((r) => r.decision === 'rejected' && (r.artifact_sha256 === film || r.edition === edition.id));
     let approval = null;
     if (!approvals.length) add('no_record', 'Für diesen Kunden und Kanal liegt keine Freigabe vor.');
     const faults = approvals.map((r) => ({ r, fault: faultOf(r, { client, post, film, rejections, now }) }));
@@ -204,16 +214,26 @@ function faultOf(r, { client, post, film, rejections, now }) {
   if (now >= Math.min(until, at + client.days * DAY)) return ['expired', 'Die Freigabe ist abgelaufen.'];
   // Newer by either clock is enough: a slow phone clock must not hide a no.
   // A rejection with an unreadable time blocks as well.
-  const older = (n) => time(n.received_at) <= received && Math.min(time(n.at), time(n.received_at)) < at;
+  // Two people means two clocks, so their times need a clear distance.
+  const older = (n) => time(n.received_at) <= received && Math.min(time(n.at), time(n.received_at)) + (sameName(n.person, r.person) ? 0 : CLOCK_SKEW) < at;
   const blocked = rejections.find((n) => !older(n));
   if (blocked) return ['rejected', `${blocked.person || 'Jemand'} hat nach dieser Freigabe eine Änderung gewünscht.`];
   return null;
 }
 
-/** Stores the answers of one file. A yes that does not count today is not stored. A no always is. */
+/** A saved file is JSON. A pasted message carries the same JSON as a code in [[ ]]. */
+async function readAnswer(file) {
+  const raw = await readFile(file, 'utf8').catch((e) => { throw new DeskError(`Datei nicht lesbar: ${file} (${e.code})`); });
+  const code = /\[\[([\w\s>-]+)\]\]/.exec(raw);
+  try {
+    const v = JSON.parse(code ? Buffer.from(code[1].replace(/[\s>]/g, ''), 'base64url').toString('utf8') : raw.replace(/^\uFEFF/, ''));
+    return Array.isArray(v) ? v : [v];
+  } catch { throw new DeskError(`Keine lesbare Antwort in ${file}`); }
+}
+
+/** Stores the answers of one or more files. A yes that does not count today is not stored. A no always is. */
 export async function importApproval({ root, file, now = Date.now() }) {
-  const raw = await readJson(file);
-  const list = Array.isArray(raw) ? raw : [raw];
+  const list = (await Promise.all([file].flat().map(readAnswer))).flat();
   if (!list.length) throw new DeskError('Die Datei enthält keine Antwort.');
   for (const r of list) {
     if (r?.schema !== 'approval.v1' || !['approved', 'rejected'].includes(r.decision) || !isId(r.client) || !isId(r.channel) || !isId(r.edition)

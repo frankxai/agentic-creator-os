@@ -6,8 +6,9 @@ const HELP = `Kundentisch: Freigabe, Übergabe und Wochenbericht. Veröffentlich
 
   desk.mjs new "<Kundenname>" --approver "<Name>" --channel instagram [--channel facebook]
                [--colour "#0b6e4f"] [--trade "<Gewerk>"] [--term <Arbeitsart>] [--contact "<Name>"]
+               [--contact-email <Adresse für die Antwort>]
   desk.mjs review <kunde>/<ausgabe>          schreibt die Prüfseite neben den Film
-  desk.mjs approve --from <datei>            übernimmt die Antwort aus der Prüfseite
+  desk.mjs approve --from <datei> [...]      übernimmt Antworten: gespeicherte Datei oder kopierte Nachricht
   desk.mjs can-publish <kunde>/<ausgabe> --channel <kanal> [--json]
   desk.mjs handoff <kunde>/<ausgabe>         nur nach einer Freigabe, ein Ordner je Kanal
   desk.mjs week <kunde> <JJJJ-Www>           Wochenbericht aus result.v1
@@ -25,7 +26,7 @@ const target = (arg) => {
 const COMMANDS = {
   async new(o, [name]) {
     const { newClient } = await import('./lib/client.mjs');
-    const c = await newClient({ root: o.root, name, approvers: o.approver, channels: o.channel, colour: o.colour, trade: o.trade, terms: o.term, contact: o.contact });
+    const c = await newClient({ root: o.root, name, approvers: o.approver, channels: o.channel, colour: o.colour, trade: o.trade, terms: o.term, contact: o.contact, contactEmail: o['contact-email'] });
     say(`Angelegt: ${c.dir}`); return 0;
   },
   async review(o, [arg]) {
@@ -36,9 +37,11 @@ const COMMANDS = {
     for (const w of r.warnings) say(`Achtung: ${w}`);
     return 0;
   },
-  async approve(o) {
-    if (!o.from) throw new DeskError('Bitte --from <datei> angeben');
-    const rows = await importApproval({ root: o.root, file: o.from });
+  async approve(o, more) {
+    // A shell pattern hands over several files. All of them count, or a no could get lost.
+    const files = [...(o.from ?? []), ...more];
+    if (!files.length) throw new DeskError('Bitte --from <datei> angeben');
+    const rows = await importApproval({ root: o.root, file: files });
     for (const r of rows) {
       const what = r.decision === 'approved' ? 'Freigabe' : 'Änderungswunsch';
       say(`${what} ${r.client}/${r.edition} ${r.channel} von ${r.person}: ${{ stored: 'übernommen', known: 'war schon da', refused: `zählt nicht. ${r.reason}` }[r.status]}`);
@@ -74,11 +77,13 @@ async function main() {
   const S = { type: 'string' }; const M = { type: 'string', multiple: true };
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, options: { root: S, from: S, colour: S, trade: S, contact: S, channel: M, approver: M, term: M, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
+    parsed = parseArgs({ allowPositionals: true, options: { root: S, from: M, 'contact-email': S, colour: S, trade: S, contact: S, channel: M, approver: M, term: M, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
   } catch (e) { throw new DeskError(e.message); }
   const { values, positionals: [cmd, ...rest] } = parsed;
   if (values.help || !cmd) { say(HELP); return values.help ? 0 : 2; }
   if (!Object.hasOwn(COMMANDS, cmd)) throw new DeskError(`Unbekannter Befehl: ${cmd}\n\n${HELP}`);
+  const max = { approve: Infinity, week: 2 }[cmd] ?? 1;
+  if (rest.length > max) throw new DeskError(`Zu viele Angaben: ${rest.slice(max).join(' ')}`);
   return COMMANDS[cmd]({ ...values, root: values.root ?? process.env.CLIENT_DESK_ROOT ?? 'clients' }, rest);
 }
 

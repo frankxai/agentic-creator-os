@@ -1,6 +1,6 @@
 *{box-sizing:border-box;margin:0}
 html{color-scheme:light dark;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{background:var(--ground);color:var(--ink);font:400 1.0625rem/1.5 Schibsted,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word;hyphens:auto}
+body{background:var(--ground);color:var(--ink);font:400 1.0625rem/1.5 Schibsted,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 h1,h2{font-weight:680;letter-spacing:-.022em;line-height:1.1;text-wrap:balance;hyphens:manual}
 h1{font-size:clamp(2rem,1.5rem + 2.1vw,3.1rem)}
 h2{font-size:1.5rem;line-height:1.2}
