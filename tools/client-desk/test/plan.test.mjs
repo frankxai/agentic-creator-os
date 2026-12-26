@@ -33,6 +33,15 @@ test('a no that arrives during the download stops the row', async () => {
   const { d, o } = await ready(); const get = async () => { store(d, record(d, { decision: 'rejected', at: iso(NOW - 1000), changes: [{ at_s: null, text: 'Doch nicht' }] })); return new Response(d.film); };
   assert.equal((await writePlan({ ...o, get })).ok, false);
 });
+test('a film replaced and approved during the download is not paired with the old one', async () => {
+  const { d, o } = await ready(); const old = d.film; const film = Buffer.from('a new cut');
+  const get = async () => {
+    writeFileSync(d.filmPath, film); store(d, record({ ...d, film }, { at: iso(NOW - 1000) }));
+    await handoff({ root: d.root, client: d.biz.id, edition: d.edition, channels: ['instagram'], now: () => NOW }); return new Response(old);
+  };
+  assert.deepEqual(codes(await writePlan({ ...o, get })), ['media_differs']);
+  assert.equal((await writePlan({ ...o, get: async () => new Response(film) })).ok, true);
+});
 test('the date must lie ahead and inside the yes', async () => {
   const { o } = await ready(); assert.deepEqual(codes(await writePlan({ ...o, at: '2027-01-01T09:00' })), ['time_past']);
   assert.deepEqual(codes(await writePlan({ ...o, at: iso(NOW + 14 * DAY).slice(0, 16) })), ['time_after_yes']);

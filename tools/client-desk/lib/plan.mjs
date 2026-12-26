@@ -68,9 +68,10 @@ export async function writePlan({ root, client, edition, channel, template, at, 
   const missing = ['text', 'date', 'time', 'draft', network, 'picture url 1'].filter((n) => names.filter((x) => x === n).length !== 1);
   if (missing.length) throw new DeskError(`Das ist nicht die erwartete Metricool-Vorlage. Es fehlt oder steht doppelt: ${missing.join(', ')}`);
 
-  if ((await remoteHash(mediaUrl, get)) !== v.approval.artifact_sha256) return { ...v, ok: false, reasons: [{ code: 'media_differs', text: 'Unter dem Link liegt nicht der freigegebene Film.' }] };
-  v = await ask(); // a no may have arrived during the download
+  const remote = await remoteHash(mediaUrl, get);
+  v = await ask(); // a no or a new cut may have arrived during the download, so only the newest approval counts
   if (!v.ok) return v;
+  if (remote !== v.approval.artifact_sha256) return { ...v, ok: false, reasons: [{ code: 'media_differs', text: 'Unter dem Link liegt nicht der freigegebene Film.' }] };
 
   const value = { text: v.post.text, date: when.date, time: when.time, draft: 'TRUE', 'picture url 1': mediaUrl, 'instagram ai generated': aiGenerated ? 'TRUE' : 'FALSE' };
   for (const f of FLAGS) value[f] = f === network ? 'TRUE' : 'FALSE';
