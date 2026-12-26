@@ -66,7 +66,7 @@ export async function writeReview({ root, client: clientId, edition: editionId, 
   const body = `<a class="skip" href="#entscheidung">Zur Entscheidung</a>
 <main class="page">
 <header class="top"><p class="client">${esc(brief.name)}</p><h1>${esc(ed.title)}</h1><p class="soft">Ein Film für ${esc(channels)}. Bitte ansehen, lesen und entscheiden.</p></header>
-<div class="stage"><div class="film"><button type="button" class="play" id="play" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Film ansehen</button><video id="video" controls playsinline preload="auto" hidden aria-label="Film: ${esc(ed.title)}"></video>
+<div class="stage"><div class="film"><button type="button" class="play" id="play" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Film ansehen</button><video id="video" playsinline preload="auto" hidden aria-label="Film: ${esc(ed.title)}"></video>
 <div class="wait" id="wait"><p id="wait-text"><noscript>Diese Vorschau kann den Film nicht zeigen. Bitte öffnen Sie die Datei in einem Browser, zum Beispiel Safari, Chrome oder Firefox.</noscript></p><button type="button" id="pick" hidden>Film auswählen</button><input type="file" id="file" accept="video/*" hidden></div></div>
 <div class="under"><p class="check" id="check" role="status">${icon('icon-ok', '<circle cx="12" cy="12" r="9.5"/><path d="m8 12.4 2.7 2.7L16 9.6"/>')}${icon('icon-bad', '<circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5m0 3.2v.1"/>')}<span id="check-text"></span></p>
 <p id="hint" hidden>Halten Sie den Film an der richtigen Stelle an und tippen Sie dann hier:</p>

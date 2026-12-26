@@ -149,3 +149,15 @@ test('text at 200 % and a 320 px screen do not run off the side', opts, async ()
   assert.equal(await over(), 0); await p.click('#change'); assert.equal(await over(), 0);
   await p.fill('textarea', 'x'); await p.fill('#name', 'Maria Müller'); await p.click('#send'); assert.equal(await over(), 0);
 });
+
+test('before the start only our button shows; the browser controls come with the film', opts, async () => {
+  const d = makeDesk({ film: FILM }); const { p } = await open(d);
+  const controls = () => p.evaluate(() => document.getElementById('video').controls);
+  assert.equal(await controls(), false); assert.equal(await p.isVisible('#play'), true);
+  await p.waitForFunction(() => document.getElementById('video').readyState >= 2); // the first picture stands behind the button
+  await p.click('#play'); await p.waitForFunction(() => !document.getElementById('video').paused);
+  assert.equal(await controls(), true); assert.equal(await p.isVisible('#play'), false);
+  // Jumping to an illustration first must not leave a film without any controls.
+  const second = await open(makeDesk({ film: FILM })); await second.p.click('[data-at]');
+  assert.equal(await second.p.evaluate(() => document.getElementById('video').controls), true); assert.equal(await second.p.isVisible('#play'), false);
+});

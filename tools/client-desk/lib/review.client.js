@@ -115,15 +115,17 @@
     status('Dieses Gerät kann den Film nicht zeigen. Freigeben ist deshalb gesperrt. Bitte öffnen Sie die Seite auf einem anderen Gerät.', true);
   }
   video.addEventListener('error', unplayable);
-  video.addEventListener('play', () => { state.seen = true; show($('play'), false); $('approve-error').textContent = ''; });
-  $('play').onclick = () => { video.play().catch(() => {}); video.focus({ preventScroll: true }); };
+  // Until the film starts, only our own button stands on its first picture.
+  const reveal = () => { video.controls = true; show($('play'), false); };
+  video.addEventListener('play', () => { state.seen = true; reveal(); $('approve-error').textContent = ''; });
+  $('play').onclick = () => { reveal(); video.play().catch(() => {}); video.focus({ preventScroll: true }); };
   const markLabel = () => {
     const t = clock(video.currentTime || 0);
     $('mark').textContent = state.picking ? `Diese Stelle nehmen (${t})` : `Hier etwas ändern (${t})`;
     show($('hint'), !!state.picking);
   };
   ['timeupdate', 'seeked', 'loadedmetadata'].forEach((e) => video.addEventListener(e, markLabel));
-  document.querySelectorAll('[data-at]').forEach((b) => { b.onclick = () => { if (!state.ok) return; state.seen || show($('play'), false); video.currentTime = Number(b.dataset.at) + 0.05; $('mark').scrollIntoView({ block: 'end' }); }; });
+  document.querySelectorAll('[data-at]').forEach((b) => { b.onclick = () => { if (!state.ok) return; reveal(); video.currentTime = Number(b.dataset.at) + 0.05; $('mark').scrollIntoView({ block: 'end' }); }; });
 
   // Notes
   const spotNow = () => { video.pause(); return Math.round(video.currentTime * 10) / 10; };
