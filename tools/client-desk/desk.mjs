@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { DeskError, canPublish, importApproval } from './lib/core.mjs';
+
+const HELP = `Kundentisch: Freigabe, Übergabe und Wochenbericht. Veröffentlicht nie etwas.
+
+  desk.mjs new "<Kundenname>" --approver "<Name>" --channel instagram [--channel facebook]
+               [--colour "#0b6e4f"] [--trade "<Gewerk>"] [--term <Arbeitsart>] [--contact "<Name>"]
+  desk.mjs review <kunde>/<ausgabe>          schreibt die Prüfseite neben den Film
+  desk.mjs approve --from <datei>            übernimmt die Antwort aus der Prüfseite
+  desk.mjs can-publish <kunde>/<ausgabe> --channel <kanal> [--json]
+  desk.mjs handoff <kunde>/<ausgabe>         nur nach einer Freigabe, ein Ordner je Kanal
+  desk.mjs week <kunde> <JJJJ-Www>           Wochenbericht aus result.v1
+
+  --root <ordner>   Ordner mit allen Kunden. Standard: CLIENT_DESK_ROOT oder ./clients
+  Ende: 0 heißt ja oder erledigt, 1 heißt nein, 2 heißt Fehler.`;
+
+const say = (s) => process.stdout.write(s + '\n');
+const target = (arg) => {
+  const parts = (arg ?? '').replace(/\/$/, '').split('/');
+  if (parts.length !== 2) throw new DeskError('Bitte so angeben: <kunde>/<ausgabe>');
+  return { client: parts[0], edition: parts[1] };
+};
+
+const COMMANDS = {
+  async new(o, [name]) {
+    const { newClient } = await import('./lib/client.mjs');
+    const c = await newClient({ root: o.root, name, approvers: o.approver, channels: o.channel, colour: o.colour, trade: o.trade, terms: o.term, contact: o.contact });
+    say(`Angelegt: ${c.dir}`); return 0;
+  },
+  async review(o, [arg]) {
+    const { writeReview } = await import('./lib/page.mjs');
+    const r = await writeReview({ root: o.root, ...target(arg) });
+    say(`Prüfseite: ${r.path} (${(r.bytes / 1e6).toFixed(1)} MB)`);
+    if (!r.embedded) say('Der Film ist zu groß für die Seite. Schicken Sie Seite und Film zusammen.');
+    for (const w of r.warnings) say(`Achtung: ${w}`);
+    return 0;
+  },
+  async approve(o) {
+    if (!o.from) throw new DeskError('Bitte --from <datei> angeben');
+    const rows = await importApproval({ root: o.root, file: o.from });
+    for (const r of rows) {
+      const what = r.decision === 'approved' ? 'Freigabe' : 'Änderungswunsch';
+      say(`${what} ${r.client}/${r.edition} ${r.channel} von ${r.person}: ${{ stored: 'übernommen', known: 'war schon da', refused: `zählt nicht. ${r.reason}` }[r.status]}`);
+    }
+    for (const c of rows.find((r) => r.decision === 'rejected')?.changes ?? []) say(`  ${c.at_s === null || c.at_s === undefined ? 'Allgemein' : `Sekunde ${c.at_s}`}: ${c.text}`);
+    if (rows.some((r) => r.decision === 'rejected')) {
+      const { flagOutbox } = await import('./lib/handoff.mjs');
+      for (const r of rows) if (r.decision === 'rejected') await flagOutbox({ root: o.root, ...r });
+    }
+    return rows.some((r) => r.status === 'refused') ? 1 : 0;
+  },
+  async 'can-publish'(o, [arg]) {
+    if (o.channel?.length !== 1) throw new DeskError('Bitte genau einen --channel angeben');
+    const v = await canPublish({ root: o.root, ...target(arg), channel: o.channel[0] });
+    if (o.json) say(JSON.stringify({ ok: v.ok, reasons: v.reasons, person: v.approval?.person ?? null, expires_at: v.approval?.expires_at ?? null }));
+    else say(v.ok ? `Ja. Freigegeben von ${v.approval.person} am ${v.approval.at}.` : `Nein.\n${v.reasons.map((r) => `- ${r.text}`).join('\n')}`);
+    return v.ok ? 0 : 1;
+  },
+  async handoff(o, [arg]) {
+    const { handoff } = await import('./lib/handoff.mjs');
+    const rows = await handoff({ root: o.root, ...target(arg), channels: o.channel });
+    for (const r of rows) say(r.ok ? `${r.channel}: bereit in ${r.path}` : `${r.channel}: nein.\n${r.reasons.map((x) => `- ${x.text}`).join('\n')}`);
+    return rows.every((r) => r.ok) ? 0 : 1;
+  },
+  async week(o, [client, week]) {
+    const { writeWeek } = await import('./lib/week.mjs');
+    const r = await writeWeek({ root: o.root, client, week });
+    say(`Wochenbericht: ${r.path}`); return 0;
+  },
+};
+
+async function main() {
+  const S = { type: 'string' }; const M = { type: 'string', multiple: true };
+  let parsed;
+  try {
+    parsed = parseArgs({ allowPositionals: true, options: { root: S, from: S, colour: S, trade: S, contact: S, channel: M, approver: M, term: M, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
+  } catch (e) { throw new DeskError(e.message); }
+  const { values, positionals: [cmd, ...rest] } = parsed;
+  if (values.help || !cmd) { say(HELP); return values.help ? 0 : 2; }
+  if (!Object.hasOwn(COMMANDS, cmd)) throw new DeskError(`Unbekannter Befehl: ${cmd}\n\n${HELP}`);
+  return COMMANDS[cmd]({ ...values, root: values.root ?? process.env.CLIENT_DESK_ROOT ?? 'clients' }, rest);
+}
+
+main().then((c) => { process.exitCode = c; }, (e) => {
+  process.stderr.write(`Fehler: ${e instanceof DeskError ? e.message : e.stack}\n`); process.exitCode = 2;
+});
