@@ -18,6 +18,17 @@ node desk.mjs handoff musterbetrieb-solar/2027-01-dachmontage --root examples
 node desk.mjs week musterbetrieb-solar 2027-W02 --root examples
 ```
 
+## Draft for the Metricool calendar
+
+`plan` writes one draft row for the calendar import. It publishes nothing.
+
+```bash
+node desk.mjs plan <client>/<edition> --channel instagram --template vorlage.csv --at 2027-01-12T09:00 --media-url https://…/film.mp4
+```
+
+The template comes from the client's own account (Calendar, Import CSV, Download template), because Metricool rejects files with added, removed or moved columns. The command needs a valid yes, a pack from `handoff`, a date inside the yes, and it downloads the film from the public link to check that it is the approved file. Fields follow [Metricool's help page](https://help.metricool.com/en/article/how-to-schedule-posts-in-batch-with-a-csv-file-in-metricool-3zwxj/), read on 26 December 2026. An import into a real account is untested.
+
+
 Musterbetrieb Solar is invented and its film is drawn. Set up your own client with `desk.mjs new "<name>" --approver "<name>" --channel instagram`. Another trade needs other words in `vocabulary.json`, not other code. Keep real clients outside this repository: pass `--root` or set `CLIENT_DESK_ROOT`.
 
 The owner sends the answer back as the saved file, by the phone's share sheet, by e-mail (set `contact_email` in the brief) or as a copied message. `approve --from` reads all of them, several at once too.

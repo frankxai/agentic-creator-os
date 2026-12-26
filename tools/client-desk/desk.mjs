@@ -11,6 +11,9 @@ const HELP = `Kundentisch: Freigabe, Übergabe und Wochenbericht. Veröffentlich
   desk.mjs approve --from <datei> [...]      übernimmt Antworten: gespeicherte Datei oder kopierte Nachricht
   desk.mjs can-publish <kunde>/<ausgabe> --channel <kanal> [--json]
   desk.mjs handoff <kunde>/<ausgabe>         nur nach einer Freigabe, ein Ordner je Kanal
+  desk.mjs plan <kunde>/<ausgabe> --channel <kanal> --template <Metricool-Vorlage.csv>
+               --at 2027-01-12T09:00 --media-url <https-Link zum Film> [--ai-generated]
+                                           Entwurf für den Metricool-Kalender, nur nach handoff
   desk.mjs week <kunde> <JJJJ-Www>           Wochenbericht aus result.v1
 
   --root <ordner>   Ordner mit allen Kunden. Standard: CLIENT_DESK_ROOT oder ./clients
@@ -68,6 +71,13 @@ const COMMANDS = {
     for (const r of rows) say(r.ok ? `${r.channel}: bereit in ${r.path}` : `${r.channel}: nein.\n${r.reasons.map((x) => `- ${x.text}`).join('\n')}`);
     return rows.every((r) => r.ok) ? 0 : 1;
   },
+  async plan(o, [arg]) {
+    if (o.channel?.length !== 1) throw new DeskError('Bitte genau einen --channel angeben');
+    const { writePlan } = await import('./lib/plan.mjs');
+    const r = await writePlan({ root: o.root, ...target(arg), channel: o.channel[0], template: o.template, at: o.at, mediaUrl: o['media-url'], aiGenerated: o['ai-generated'] });
+    say(r.ok ? `Entwurf: ${r.path}\nDatumsformat beim Import: JJJJ-MM-TT, HH:MM:SS. Link zum Beitrag: ${r.link}` : `Nein.\n${r.reasons.map((x) => `- ${x.text}`).join('\n')}`);
+    return r.ok ? 0 : 1;
+  },
   async week(o, [client, week]) {
     const { writeWeek } = await import('./lib/week.mjs');
     const r = await writeWeek({ root: o.root, client, week });
@@ -79,7 +89,7 @@ async function main() {
   const S = { type: 'string' }; const M = { type: 'string', multiple: true };
   let parsed;
   try {
-    parsed = parseArgs({ allowPositionals: true, options: { root: S, from: M, 'contact-email': S, colour: S, trade: S, contact: S, channel: M, approver: M, term: M, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
+    parsed = parseArgs({ allowPositionals: true, options: { root: S, from: M, 'contact-email': S, colour: S, trade: S, contact: S, channel: M, approver: M, term: M, json: { type: 'boolean' }, template: S, at: S, 'media-url': S, 'ai-generated': { type: 'boolean' }, help: { type: 'boolean', short: 'h' } } });
   } catch (e) { throw new DeskError(e.message); }
   const { values, positionals: [cmd, ...rest] } = parsed;
   if (values.help || !cmd) { say(HELP); return values.help ? 0 : 2; }
