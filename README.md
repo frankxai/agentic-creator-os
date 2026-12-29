@@ -1,25 +1,27 @@
+<h1 align="center">Agentic Creator OS</h1>
+
+<p align="center">
+  <img src="assets/readme/hero.webp" width="100%" alt="Mini Frank, two robots and a red lobster work a control panel beside a scale model of a canal house">
+</p>
+
 <div align="center">
 
-<img src="docs/brand/acos-hero.svg" alt="Agentic Creator OS — build your own creative system" width="100%">
+**Skills, commands, agent profiles and safety hooks for creative work with coding agents.<br>They install on your machine as plain files you can read.**
 
-<br>
+[![Version](https://img.shields.io/badge/version-11.0.0-22d3ee?style=flat)](package.json)
+[![License](https://img.shields.io/badge/license-Apache--2.0-a855f7?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/frankxai/agentic-creator-os/ci.yml?branch=main&style=flat&label=CI)](https://github.com/frankxai/agentic-creator-os/actions/workflows/ci.yml)
 
-[![Version](https://img.shields.io/badge/version-11.0.0-22d3ee?style=for-the-badge&labelColor=0b1022)](package.json)
-[![License](https://img.shields.io/badge/license-Apache--2.0-a855f7?style=for-the-badge&labelColor=0b1022)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/frankxai/agentic-creator-os/ci.yml?branch=main&style=for-the-badge&labelColor=0b1022&label=CI)](https://github.com/frankxai/agentic-creator-os/actions/workflows/ci.yml)
-[![Harnesses](https://img.shields.io/badge/Claude%20·%20Codex%20·%20Grok%20·%20Cursor%20·%20Gemini-0b1022?style=for-the-badge&labelColor=0b1022&color=1f2937)](#install-from-source)
-
-**[Quick start](QUICKSTART.md)** · **[Install](#install-from-source)** · **[Plugin](#one-plugin-five-practices)** · **[Architecture](#how-the-pieces-fit)** · **[Gallery](#visual-gallery)** · **[Contributing](CONTRIBUTING.md)** · **[Issues](https://github.com/frankxai/agentic-creator-os/issues)**
-
-<img src="docs/brand/acos-surface.svg" alt="Verified surface: 176 skill modules, 85 slash commands, 83 agent profiles, 9 shell hooks, 32 activation rules, 7 install targets" width="100%">
-
-<sub>Every number above is counted from the tree and enforced by <code>npm run verify:public-surface</code>.</sub>
+[Quick start](QUICKSTART.md) · [Install](#install-from-source) · [Plugin](#one-plugin-five-practices) · [Architecture](#how-the-pieces-fit) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/frankxai/agentic-creator-os/issues)
 
 </div>
 
----
-
-ACOS is a public source repository of AI workflows that you can install locally.
+<p align="center">
+  <img src="assets/readme/claude-code.svg" height="36" alt="Claude Code">
+  <img src="assets/readme/codex.svg" height="36" alt="Codex">
+  <img src="assets/readme/cursor.svg" height="36" alt="Cursor">
+  <img src="assets/readme/gemini-cli.svg" height="36" alt="Gemini CLI">
+</p>
 
 ## Quick start
 
@@ -172,29 +174,6 @@ flowchart LR
 ```
 
 The files provide instructions and tooling. Whether a skill activates, a command is available, or a hook executes depends on the target harness and its local configuration.
-
-## Visual gallery
-
-<div align="center">
-
-<img src="docs/infographics/acos-hero-omega.png" alt="Agentic Creator OS — FRANK-Ω command center concept art" width="88%">
-
-<img src="docs/infographics/acos-hero.png" alt="Isometric illustration of a central orchestration hub connected by glowing paths to surrounding modules" width="88%">
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/infographics/acos-smart-router.png" alt="Smart router concept art"><br><sub><b>Smart router</b> — one entry point, intent-based routing</sub></td>
-    <td width="50%"><img src="docs/infographics/acos-self-learning.png" alt="Self-learning cycle concept art"><br><sub><b>Learning loop</b> — work, receipts, refinement</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/infographics/acos-architecture.png" alt="Layered architecture concept art"><br><sub><b>Layers</b> — skills, commands, agents, safety hooks</sub></td>
-    <td width="50%"><img src="docs/infographics/v7-09-architecture-premium.png" alt="Full system architecture concept art"><br><sub><b>System map</b> — MCP, templates, orchestration</sub></td>
-  </tr>
-</table>
-
-</div>
-
-<sub>Concept art generated for earlier releases with <code>/infogenius</code>. Counts drawn inside these images are historical; the verified surface above is authoritative. The full archive lives in <a href="docs/infographics/README.md"><code>docs/infographics/</code></a>.</sub>
 
 ## Start with the system
 
