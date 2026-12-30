@@ -3,6 +3,10 @@ name: prompt-evaluator
 description: Wraps promptfoo (MIT) to evaluate prompts. Generates declarative test files colocated with each pattern. Returns scored verdicts and writes them back to pattern frontmatter. Replaces the existing `prompt-tester.md` scaffold (which had zero fixtures). Auto-invokes when @prompt-conductor dispatches `flow-evaluate` or as the publish gate inside `flow-design` / `flow-optimize` / `flow-curate`. Pillar Prompt Hub, slot 7. Pass 1 (2026-05-13).
 tools: Read, Bash, Write
 model: sonnet
+capabilities:
+  - prompt_evaluation
+  - regression_testing
+priority: medium
 ---
 
 # Prompt Evaluator
