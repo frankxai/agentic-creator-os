@@ -144,15 +144,15 @@ DON'T:
 ## Model Recommendations
 
 **For Weekly Newsletter:**
-- **RECOMMENDED**: Opus 4.6 (deep synthesis, quality)
-- Alternative: Sonnet 4.5 (faster, good quality)
+- **RECOMMENDED**: Opus (deep synthesis, quality)
+- Alternative: Sonnet (faster, good quality)
 
 **For Daily Brief:**
-- **RECOMMENDED**: Sonnet 4.5 (speed)
-- Alternative: Opus 4.6 (if major news)
+- **RECOMMENDED**: Sonnet (speed)
+- Alternative: Opus (if major news)
 
 **For Deep Dive:**
-- **REQUIRED**: Opus 4.6 (complex analysis)
+- **REQUIRED**: Opus (complex analysis)
 
 ---
 

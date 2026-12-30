@@ -20,7 +20,7 @@ Convert any prompt into the form Claude prefers. Apply Anthropic's canonical tec
 5. **Chain-of-thought** — `<thinking>` tags or extended thinking, depending on model.
 6. **Prefill** — start the assistant turn with `{` or `<analysis>` or chosen-format opener to skip preamble.
 7. **Prompt chaining** — split very large tasks into a chain of smaller turns.
-8. **Extended thinking** — `thinking: {type: "adaptive"}` on Opus 4.6+, manual on Sonnet 3.7.
+8. **Thinking** — always on for the current Opus and Sonnet. Control its depth with `output_config.effort`, not with prompt text or a token budget.
 9. **Long-context positioning** — large docs at top, query at bottom.
 
 ## When to invoke
@@ -99,7 +99,7 @@ prefill: '<analysis>'        # or null
 
 ## Anti-patterns
 
-- Using "delve", "dive into", "certainly", "it's worth noting" — caught by voice gate.
+- Generated-sounding filler. The `agent-hygiene` linter holds the list.
 - Putting examples after the task — Claude weights examples more when they're before.
 - Re-stating the system prompt in user message — wastes tokens; Claude already has it.
 - Mixing XML and Markdown headers inconsistently — pick one, stay there.

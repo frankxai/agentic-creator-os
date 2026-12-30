@@ -34,7 +34,7 @@ No assertion of "this is better" without numbers.
 ```yaml
 description: Evals for <pattern_id>
 providers:
-  - anthropic:messages:claude-opus-4-7
+  - anthropic:messages:claude-opus-5-6
   - openai:gpt-5                          # only if cross-lab
   - google:gemini-3-pro                   # only if cross-lab
 prompts:
@@ -92,7 +92,7 @@ score_breakdown:
   llm_rubric_avg: 0.92
   length_sanity: pass
 test_count: 7
-providers_tested: [anthropic:claude-opus-4-7]
+providers_tested: [anthropic:claude-opus-5-6]
 last_run: 2026-05-13
 failed_assertions: []
 recommendations: <if fail or warn>
