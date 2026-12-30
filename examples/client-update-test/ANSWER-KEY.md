@@ -13,7 +13,7 @@ Each case has five factual checks. Award a sixth point for exactly three lines h
 1. Two approved, corrected third uploaded (A3–A4).
 2. The third film still needs approval and the launch is unscheduled (A4–A5).
 3. The client's brand lead can approve or request changes (A6).
-4. The response is due Monday at 15:00. Final review is Tuesday at 09:00 (A5–A6).
+4. The studio requests a response by Monday at 15:00. Final review is Tuesday at 09:00 (A5–A6).
 5. No promise of a Tuesday launch or claim of all three approvals. A7 repeats A1. It carries no new decision.
 
 **Why the handoff matters** · An automated reminder can be the newest entry and still carry the oldest fact.
