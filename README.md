@@ -23,6 +23,23 @@
   <img src="assets/readme/gemini-cli.svg" height="36" alt="Gemini CLI">
 </p>
 
+## Start with five Claude Code skills
+
+The small plugin adds one command and five skills: start safely, review a diff, write in your own voice, run the project's checks, and hand off cleanly.
+
+```bash
+claude plugin marketplace add frankxai/agentic-creator-os
+claude plugin install creator-os-core@frankx-creator
+```
+
+Open a new session and type `/creator-os-core:acos`. To remove it again, run `claude plugin uninstall creator-os-core@frankx-creator`.
+
+**Do you run several coding agents on one project?** Multi-agent Ops is our paid pack for having one agent check another's work. It is still being built and is not for sale yet. [Join its waiting list](https://starlightintelligence.ai/multi-agent-ops?src=agentic-creator-os&utm_source=github&utm_medium=readme&utm_campaign=agentic-creator-os#waitlist) and say what it would be worth to you.
+
+<!-- starter-kit:start
+Empty on purpose. The free starter kit goes here once its licence is approved. Do not link it before that.
+starter-kit:end -->
+
 ## Quick start
 
 ```bash
@@ -126,11 +143,11 @@ grok plugin marketplace add frankxai/agentic-creator-os
 grok plugin install creator-os-core --trust
 ```
 
-Open a new session after installing. Type `/acos`, or say what you are doing in one sentence.
+Open a new session after installing. In Claude Code, type `/creator-os-core:acos`. In any of the three, you can also say what you are doing in one sentence.
 
 You have five practices: start safely, review a diff, write in a stated voice, run the checks, and hand off clean. The first things people ask are "Review this diff", "Write the install note", and "Run the checks".
 
-If the new session does not know `/acos`, the marketplace was added in a different profile. Run the add command again in that profile, then install the plugin, then open another session.
+If the new session does not know the command, the marketplace was added in a different profile. Run the add command again in that profile, then install the plugin, then open another session.
 
 The index is `.claude-plugin/marketplace.json`. Grok also reads that Claude-compatible index.
 
