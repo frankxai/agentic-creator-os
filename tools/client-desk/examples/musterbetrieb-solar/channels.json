@@ -1,0 +1,12 @@
+{
+  "channels": [
+    {
+      "id": "instagram",
+      "name": "Instagram"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook"
+    }
+  ]
+}

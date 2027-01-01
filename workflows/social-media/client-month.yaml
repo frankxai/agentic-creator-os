@@ -1,0 +1,110 @@
+name: client-month
+department: marketing
+version: 1.0.0
+purpose: Run one month of short films for one client, from footage to a report, with a recorded yes from the owner before anything goes out
+
+# Commands are run as: node tools/client-desk/desk.mjs <command> --root <private folder>
+# Client folders hold private data. Keep them outside any public repository.
+# Nothing in this workflow publishes. A named person schedules each post by hand.
+
+agents:
+  - name: Editor
+    role: Plans the month, writes the posts and builds the films
+  - name: Client owner
+    role: Supplies footage and facts, and is the only one who can say yes
+  - name: Scheduler
+    role: A person who puts approved posts into the channel
+
+steps:
+  - name: Set up the client
+    when: once
+    owner: Editor
+    input:
+      - Client name, brand colour, channels
+      - Names of the people who may approve
+    actions:
+      - Run new with --approver and --channel
+      - Fill the vocabulary with the client's own kinds of work
+    output: Client folder with brief, vocabulary, channels and approvers
+    finish_test: can-publish answers no for any edition of the new client
+
+  - name: Collect footage and consent
+    when: week 1
+    owner: Client owner
+    input:
+      - Photos and clips from the month's jobs
+    actions:
+      - Describe each file as footage.v1
+      - Record consent and its channels, with evidence
+      - Have a named person check files that may show people, plates or addresses
+    output: footage folder with one record per file
+    finish_test: Every file planned for a film has consent granted for the planned channels
+
+  - name: Build the edition
+    when: week 1 and week 3
+    owner: Editor
+    input:
+      - Usable footage
+      - Facts with a source for each
+    actions:
+      - Cut the film
+      - Write text and image description for each channel
+      - Mark every shot that was not really filmed as an illustration
+    output: edits/<edition>/ with the film and edit.json (edit.v1)
+    finish_test: review writes the page and prints no warning
+
+  - name: Get the decision
+    when: week 1 and week 3
+    owner: Client owner
+    input:
+      - pruefseite.html
+    actions:
+      - Watch the film, read the text, check the facts
+      - Approve, or ask for a change and pin it to a second
+      - Send the saved file back
+    output: One approval.v1 record per channel
+    finish_test: approve stores the file and can-publish answers yes for each channel
+    on_change: Go back to "Build the edition". A changed film or text needs a new yes.
+
+  - name: Hand over
+    when: after the yes
+    owner: Editor
+    input:
+      - A yes that is still valid
+    actions:
+      - Run handoff
+    output: outbox/<edition>/<channel>/ with film, text, image description, link and checklist
+    finish_test: handoff exits with 0 and no folder holds NICHT-VEROEFFENTLICHEN.txt
+
+  - name: Schedule by hand
+    when: after the handoff
+    owner: Scheduler
+    input:
+      - outbox folder with its checklist
+    actions:
+      - Run can-publish again directly before scheduling
+      - Work through the checklist
+    output: Scheduled post and its address
+    finish_test: Every line of the checklist is ticked
+
+  - name: Report the week
+    when: every week
+    owner: Editor
+    input:
+      - Numbers per post as result.v1, null where a number is missing
+      - Enquiries, qualified and signed from the client
+    actions:
+      - Run week
+    output: results/woche-<year>-W<week>.html
+    finish_test: Every number on the page has a source, every missing one reads "unbekannt"
+
+  - name: Decide what to repeat
+    when: end of the month
+    owner: Client owner
+    input:
+      - The last weekly page
+    actions:
+      - Repeat what the page recommends, or note that the numbers do not support a choice
+      - Withdraw consent that no longer holds
+    output: Topics for next month
+    finish_test: Each topic names the numbers behind it, or says there are none

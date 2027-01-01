@@ -1,0 +1,70 @@
+{
+  "schema": "edit.v1",
+  "id": "2027-01-dachmontage",
+  "client": "musterbetrieb-solar",
+  "language": "de",
+  "aspect": "9:16",
+  "title": "Acht Module an einem Vormittag",
+  "film": "dachmontage.mp4",
+  "shots": [
+    {
+      "sha256": "8ef52f5e26a9cbe60dbf5b50eba3b1819e770e61e15cf27e598c9e82c69b0820",
+      "file": "geruest.mp4",
+      "in_s": 0,
+      "out_s": 3,
+      "caption": "8 Uhr: Das Gerüst steht",
+      "motion": "push"
+    },
+    {
+      "sha256": "fdf934bca9e8da561c4fb2cf8bafd74447c8c42c3c9b16ebd6bffd5ca7439e39",
+      "file": "schienen.mp4",
+      "in_s": 0,
+      "out_s": 3,
+      "caption": "Schienen und erste Module",
+      "motion": "push"
+    },
+    {
+      "sha256": "0a0347ee86caffe771263490777a9c116ab383820ed2442d2d6fabc454bf98cd",
+      "file": "module.mp4",
+      "in_s": 0,
+      "out_s": 3,
+      "caption": "Acht Module sind drauf",
+      "motion": "push"
+    },
+    {
+      "sha256": "20a0154782cdaf8f33d1f12df9f186093c9fb78c76b9efc27f3ab2fa85c39821",
+      "file": "schema.png",
+      "hold_s": 3,
+      "caption": "Schema, nicht gefilmt",
+      "motion": "none",
+      "illustration": "Schema der Anlage"
+    }
+  ],
+  "claims": [
+    {
+      "text": "Auf dem Dach liegen acht Module.",
+      "source": "Montageprotokoll vom 14. Dezember 2026"
+    },
+    {
+      "text": "Das Gerüst stand um 8 Uhr, das letzte Modul lag am Mittag.",
+      "source": "Tagesbericht des Montageteams, 14. Dezember 2026"
+    }
+  ],
+  "cta": {
+    "text": "Termin anfragen",
+    "link": "https://example.org/termin"
+  },
+  "audio": null,
+  "posts": [
+    {
+      "channel": "instagram",
+      "text": "Acht Module an einem Vormittag.\n\nUm 8 Uhr stand das Gerüst, mittags lag das letzte Modul. So sieht ein ganz normaler Montagetag bei uns aus.\n\nSie möchten wissen, was auf Ihr Dach passt? Der Link führt direkt zum Termin.",
+      "alt": "Ein Haus mit rotem Dach. Nach und nach kommen acht Solarmodule dazu, am Ende steht ein Schema der Anlage."
+    },
+    {
+      "channel": "facebook",
+      "text": "Acht Module an einem Vormittag.\n\nUm 8 Uhr stand das Gerüst, mittags lag das letzte Modul. So sieht ein ganz normaler Montagetag bei uns aus.\n\nSie möchten wissen, was auf Ihr Dach passt? Der Link führt direkt zum Termin.",
+      "alt": "Ein Haus mit rotem Dach. Nach und nach kommen acht Solarmodule dazu, am Ende steht ein Schema der Anlage."
+    }
+  ]
+}
