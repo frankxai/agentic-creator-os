@@ -3,6 +3,10 @@ name: prompt-evaluator
 description: Wraps promptfoo (MIT) to evaluate prompts. Generates declarative test files colocated with each pattern. Returns scored verdicts and writes them back to pattern frontmatter. Replaces the existing `prompt-tester.md` scaffold (which had zero fixtures). Auto-invokes when @prompt-conductor dispatches `flow-evaluate` or as the publish gate inside `flow-design` / `flow-optimize` / `flow-curate`. Pillar Prompt Hub, slot 7. Pass 1 (2026-05-13).
 tools: Read, Bash, Write
 model: sonnet
+capabilities:
+  - prompt_evaluation
+  - regression_testing
+priority: medium
 ---
 
 # Prompt Evaluator
@@ -34,7 +38,7 @@ No assertion of "this is better" without numbers.
 ```yaml
 description: Evals for <pattern_id>
 providers:
-  - anthropic:messages:claude-opus-4-7
+  - anthropic:messages:claude-opus-5-6
   - openai:gpt-5                          # only if cross-lab
   - google:gemini-3-pro                   # only if cross-lab
 prompts:
@@ -92,7 +96,7 @@ score_breakdown:
   llm_rubric_avg: 0.92
   length_sanity: pass
 test_count: 7
-providers_tested: [anthropic:claude-opus-4-7]
+providers_tested: [anthropic:claude-opus-5-6]
 last_run: 2026-05-13
 failed_assertions: []
 recommendations: <if fail or warn>

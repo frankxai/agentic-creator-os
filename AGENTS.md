@@ -1,28 +1,15 @@
-# agentic-creator-os — Agent Instructions
+# agentic-creator-os
 
-Read `CLAUDE.md` first (and `GROK.md` if present). They define ACOS v11+, Frank DNA, safety hooks, commands, skills, agent standards, and Grok Build (xAI) harness integration via grok-harness-adapter (see new .claude/skills/grok-harness/ + adapters/grok/). 5-fleet + SIP partition (grok-personal .grok-only seeds only).
+The reusable Agentic Creator OS: commands, skills, agents, workflow patterns and safety hooks that FrankX and other people
+install into their own projects. `CLAUDE.md` holds the standard for the work and a map of the repository.
 
-## Architecture Stack (canonical)
-
-Before recommending or choosing technology, hosting, AI gateways, agent runtimes, databases, or storage:
-
-1. Fetch and follow the living document:  
-   https://github.com/frankxai/frankx-starlight-command/blob/main/ARCHITECTURE-STACK.md
-2. Use the Architectural Checker prompt inside that file for any new surface.
-3. Record repo-specific exceptions as short ADRs and link them back to the canonical file.
-4. Do not invent a parallel stack doctrine in this repo.
-
-## Repo Role
-
-`agentic-creator-os` is the reusable Agentic Creator OS substrate: commands, skills, workflow patterns, agent behavior standards, and safety primitives used by FrankX and sibling creative systems.
-
-## Work Pattern
-
-1. Read `CLAUDE.md` (and `GROK.md`/`AGENTS.md` for Grok) + any referenced `.claude/` / `.grok/` or skill docs before edits. Deeper wins.
-2. Preserve the Frank DNA and safety-first ACOS behavior. Apply repo-mastery + excellence (gstack/santa/verification) gates on Grok/ACOS changes. Read rules first (CLAUDE > AGENTS > GROK > deeper).
-3. Prefer improving existing commands/skills/hooks over inventing parallel surfaces. Extend adapters/grok/ + install.sh for Grok Build harness (keep seeds in sync between .ts and .sh). Add to .claude/skills/grok-harness/ for Claude-side awareness.
-4. Keep output practical and implementation-oriented; avoid abstract claims without examples. Show evidence (gstack screenshots, diffs, metrics).
-5. Do not touch unrelated dirty/untracked files. Scope with freeze/gstack-guard when needed.
+- **Technology choices** follow
+  [ARCHITECTURE-STACK.md](https://github.com/frankxai/frankx-starlight-command/blob/main/ARCHITECTURE-STACK.md) (private).
+  When it will not open, keep what the repository already uses, check the current documentation of anything new, and say so in
+  the PR. Record an exception as a short ADR.
+- **Hosts.** Claude Code reads `.claude/`. Grok Build reads `GROK.md`, `adapters/grok/` and `install.sh`; keep the seeds in the
+  `.ts` and `.sh` files the same.
+- **Extend before you add**, keep installed projects working, and show what you ran.
 
 ## Commands
 
@@ -62,7 +49,7 @@ Four owned skills are canonical. Read on demand, never inlined.
 
 Two routers index the vendored upstream sets: `pstack` for `cursor/plugins/pstack` and
 `agent-skills` for `addyosmani/agent-skills` 0.6.19. Bodies are read on demand from
-`C:\Users\frank\.claude\skills-vendor\` and are not copied into the repo.
+`C:\Users\frank\.claude\skills-vendor\` on Frank's computer. Elsewhere, use the skills in `.claude/skills/`.
 
 Ambition raises the standard, not the permissions. Money, credentials, publish, merge and
 delete stay with Frank.
